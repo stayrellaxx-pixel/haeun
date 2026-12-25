@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HAEUN Entertainment — Official Portal & CMS</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --surface: #121620;
+    --surface-2: #181e2c;
+    --text: #f3f5f8;
+    --muted: #9aa4b8;
+    --accent: #c8a45d;
+    --accent-2: #6ea8fe;
+    --border: rgba(255,255,255,0.1);
+    --danger: #e55353;
+    --ok: #2ea043;
+    --radius: 14px;
+  }
+  [data-theme="light"] {
+    --bg: #f6f7fa;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --text: #121620;
+    --muted: #556075;
+    --border: rgba(18,22,32,0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+  .topbar-hover-zone {
+    position: fixed; top: 0; left: 0; right: 0; height: 18px; z-index: 59;
+    background: transparent; pointer-events: none;
+  }
+  .topbar-hover-zone.active { pointer-events: auto; }
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(11,13,18,0.90);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    transform: translateY(0);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    will-change: transform;
+  }
+  .topbar.auto-hidden {
+    position: fixed; left: 0; right: 0; top: 0;
+    transform: translateY(calc(-100% - 2px));
+    opacity: 0.96;
+    pointer-events: none;
+  }
+  .topbar.auto-hidden.peek {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+  }
+  [data-theme="light"] .topbar { background: rgba(246,247,250,0.94); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; flex-shrink: 0; }
+  .brand img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+  .nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+  .nav button {
+    background: transparent; border: 1px solid transparent; padding: 6px 10px;
+    border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--muted); white-space: nowrap;
+  }
+  .nav button.active, .nav button:hover {
+    color: var(--text); background: var(--surface-2); border-color: var(--border);
+  }
+  .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+
+  /* Tablet optimization (<= 1024px) */
+  @media (max-width: 1024px) {
+    .container { padding: 22px 16px 64px; }
+    .topbar { padding: 10px 14px; gap: 8px; }
+    .nav {
+      order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .hero { padding: 48px 28px 34px; min-height: 390px; border-radius: 18px; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .cms-bar { top: 96px; }
+  }
+
+  /* Phone optimization (<= 640px) */
+  @media (max-width: 640px) {
+    .container { padding: 16px 12px 56px; }
+    .topbar { padding: 8px 12px; gap: 6px; }
+    .brand span { font-size: 14px; }
+    .brand img { width: 30px; height: 30px; }
+    .actions { gap: 5px; }
+    .actions .btn, .actions select { padding: 5px 8px; font-size: 12px; }
+    .nav { gap: 4px; }
+    .nav button { padding: 6px 9px; font-size: 12px; }
+    .hero { padding: 34px 18px 24px; min-height: 310px; border-radius: 16px; }
+    .hero h1 { font-size: clamp(24px, 7.5vw, 34px); }
+    .hero-controls { gap: 10px; margin-top: 12px; }
+    .hero-dot { width: 18px; height: 4px; }
+    .hero-dot.active { width: 30px; }
+    .card { padding: 14px; border-radius: 12px; }
+    .card img.thumb { height: 150px; }
+    .filters { flex-direction: column; }
+    .filters input, .filters select { width: 100%; }
+    .modal { padding: 16px; border-radius: 14px; max-height: 92vh; }
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 13px; }
+    th, td { padding: 8px; white-space: nowrap; }
+    .cms-bar { top: 88px; padding: 8px 12px; }
+    .cms-bar .btn { padding: 5px 9px; font-size: 12px; }
+  }
+  .btn {
+    background: var(--surface-2); border: 1px solid var(--border); padding: 7px 12px;
+    border-radius: 9px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn.primary { background: var(--accent); color: #111; border-color: transparent; font-weight: 600; }
+  .btn.danger { background: rgba(229,83,83,0.16); border-color: rgba(229,83,83,0.4); color: #ff9c9c; }
+  .cms-bar {
+    display: none; position: sticky; top: 56px; z-index: 55;
+    background: #1d170b; border-bottom: 1px solid var(--accent);
+    padding: 10px 18px; gap: 8px; flex-wrap: wrap; align-items: center; color: #f6e7c1;
+  }
+  .cms-bar.active { display: flex; }
+  .cms-badge { font-weight: 700; font-size: 12px; background: var(--accent); color: #111; padding: 3px 8px; border-radius: 6px; }
+  .container { max-width: 1220px; margin: 0 auto; padding: 28px 18px 70px; }
+  section.page { display: none; }
+  section.page.active { display: block; }
+  .hero {
+    position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--border);
+    background: linear-gradient(135deg, #151b2b, #0c0e14 60%, #261e10);
+    padding: 64px 40px 44px; min-height: 460px; display: flex; flex-direction: column; justify-content: flex-end;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+  }
+  .hero-slides {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  }
+  .hero-slide {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+    opacity: 0; transform: scale(1.06) translate3d(0,0,0);
+    transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1), transform 8.5s ease-out;
+    filter: saturate(1.06) contrast(1.03);
+    will-change: opacity, transform;
+  }
+  .hero-slide.active {
+    opacity: 1; transform: scale(1.0) translate3d(0, -6px, 0); z-index: 1;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(200,164,93,0.18), transparent 42%),
+      linear-gradient(180deg, rgba(10,12,18,0.12) 0%, rgba(10,12,18,0.38) 52%, rgba(10,12,18,0.90) 100%);
+  }
+  .hero > *:not(.hero-slides) { position: relative; z-index: 3; max-width: 740px; }
+  .hero-controls {
+    position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-top: 18px; max-width: none !important;
+  }
+  .hero-dots { display: flex; align-items: center; gap: 8px; }
+  .hero-dot {
+    width: 26px; height: 5px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+    background: rgba(255,255,255,0.32); transition: width 0.35s ease, background 0.35s ease;
+  }
+  .hero-dot.active { width: 44px; background: var(--accent); }
+  .hero-caption {
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(243,245,248,0.82); background: rgba(11,13,18,0.52);
+    border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(8px);
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .hero h1 { font-size: clamp(30px, 5vw, 52px); margin: 8px 0 10px; line-height: 1.1; }
+  .tagline { color: var(--accent); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; overflow: hidden;
+  }
+  .card img.thumb { width: 100%; height: 175px; object-fit: cover; border-radius: 10px; background: var(--surface-2); margin-bottom: 12px; }
+  .h-block { margin: 34px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .h-block h2, .h-block h3 { margin: 0; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+  .pill.active-pill { color: #9be7a8; border-color: rgba(46,160,67,0.45); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .filters input, .filters select {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px;
+  }
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.72); align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 780px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field textarea, .field select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+  }
+  .dropzone {
+    border: 1.5px dashed var(--accent); border-radius: 10px; padding: 12px; text-align: center;
+    font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 6px;
+  }
+  .dropzone.drag { background: rgba(200,164,93,0.12); }
+  .edit-only { display: none; }
+  body.cms-mode .edit-only { display: inline-flex; }
+  body.cms-mode [data-editable] { outline: 1px dashed rgba(200,164,93,0.55); border-radius: 4px; cursor: text; }
+  footer {
+    border-top: 1px solid var(--border); background: var(--surface); padding: 36px 18px; margin-top: 50px;
+  }
+  .footer-grid { max-width: 1220px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 22px; }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 120;
+    background: var(--surface-2); border: 1px solid var(--accent); padding: 11px 15px; border-radius: 10px;
+    display: none; font-size: 13px;
+  }
+  .toast.show { display: block; }
+  .nav button.hidden-nav { display: none; }
+  .banner-16-9 {
+    width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 20%;
+    border-radius: 18px; border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 18px;
+  }
+  .exec-photo-card { padding: 0; overflow: hidden; cursor: pointer; }
+  .exec-photo-card img.exec-only-img {
+    width: 100%; height: 280px; object-fit: cover; object-position: center 18%; display: block;
+  }
+  .exec-photo-placeholder {
+    width: 100%; height: 280px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); color: var(--muted); font-size: 13px;
+  }
+  .profile-subnav { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 18px; }
+  .profile-subnav button.active { background: var(--accent); color: #111; border-color: transparent; font-weight: 600; }
+  .profile-grid-kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .kv-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .kv-box small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; margin-bottom: 2px; }
+  .footer-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+  .footer-links button { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; font-size: 13px; }
+  .footer-links button:hover { color: var(--accent); text-decoration: underline; }
+  .multiline-text { white-space: pre-line; }
+  .kv-box .kv-val { white-space: pre-line; }
+  .member-locked-box {
+    background: var(--surface-2); border: 1px dashed var(--accent); border-radius: 14px;
+    padding: 18px; text-align: center; color: var(--muted); font-size: 13px;
+  }
+  .fav-btn.active { background: var(--accent); color: #111; border-color: transparent; font-weight: 600; }
+
+
+
+  .hidden-sec { opacity: 0.42; border-style: dashed !important; }
+  body:not(.cms-mode) .hidden-sec { display: none !important; }
+</style>
+</head>
+<body>
+<div class="topbar-hover-zone" id="topbarHoverZone" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand">
+    <img id="hdrLogo" alt="Logo" />
+    <span id="hdrName" data-editable="agency.name">HAEUN Entertainment</span>
+  </div>
+  <nav class="nav" id="mainNav"></nav>
+  <div class="actions">
+    <select id="langSelect" aria-label="Language" style="background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font-size:12px;">
+      <option value="id">ID</option>
+      <option value="en">EN</option>
+      <option value="ko">KO</option>
+      <option value="ja">JA</option>
+    </select>
+    <button class="btn" id="themeBtn" title="Theme">Theme</button>
+    <button class="btn" id="globalSearchBtn">Search</button>
+    <button class="btn primary" id="authBtn">Log in</button>
+  </div>
+</header>
+
+<div class="cms-bar" id="cmsBar">
+  <span class="cms-badge">CMS ACTIVE</span>
+  <button class="btn" id="editBrandBtn">Edit Logo & Brand</button>
+  <button class="btn" id="addArtistBtn">+ Artis</button>
+  <button class="btn" id="addNewsBtn">+ Berita</button>
+  <button class="btn" id="addScheduleBtn">+ Jadwal</button>
+  <button class="btn" id="addStoreBtn">+ Merch</button>
+  <button class="btn primary" id="cmsSaveBtn">Save</button>
+  <span id="saveStatusPill" style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(46,160,67,0.18);border:1px solid rgba(46,160,67,0.45);color:#9be7a8;">Auto-Saved ✓</span>
+  <button class="btn" id="exportJsonBtn">Export JSON</button>
+  <label class="btn" style="margin:0;">Import JSON <input type="file" id="importJsonInput" accept="application/json" hidden /></label>
+  <button class="btn" id="downloadHtmlBtn">Download Snapshot HTML</button>
+  <button class="btn danger" id="resetDefaultBtn">Reset Default</button>
+  <button class="btn primary" id="exitEditViewBtn">View Site</button><button class="btn" id="lockCmsBtn">Lock</button>
+</div>
+
+<main class="container">
+  <!-- 1. HOME -->
+  <section class="page active" id="page-home">
+    <div class="hero" id="heroBox" data-sec="home_hero">
+      <div class="hero-slides" id="heroSlides"></div>
+      <div class="tagline" data-editable="agency.philosophy">People are more beautiful than stars.</div>
+      <h1 data-editable="agency.name">HAEUN Entertainment</h1>
+      <p data-editable="agency.tagline">Music, Talent Management & Creative Production — Seoul & Tokyo</p>
+      <div class="hero-controls">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn primary" onclick="switchTab('artists')">Explore Our Artists</button>
+          <button class="btn" onclick="switchTab('about')">Discover Our Agency</button>
+          <button class="btn edit-only" onclick="openHeroEditor()">Edit Hero & Media</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="hero-caption" id="heroCaption"></span>
+          <div class="hero-dots" id="heroDots"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-block" data-sec="home_featured">
+      <h2>Featured Artists</h2>
+      <button class="btn edit-only" onclick="toggleSec('home_featured')">Hide/Show</button>
+    </div>
+    <div class="grid" id="homeFeaturedArtists" data-sec="home_featured"></div>
+
+    <div class="grid-2" style="margin-top:26px;">
+      <div class="card" data-sec="home_news">
+        <div class="h-block" style="margin-top:0;"><h3>Latest News</h3><button class="btn edit-only" onclick="addQuickNews()">+ Add</button></div>
+        <div id="homeNewsList"></div>
+      </div>
+      <div class="card" data-sec="home_events">
+        <div class="h-block" style="margin-top:0;"><h3>Upcoming Events</h3><button class="btn edit-only" onclick="addQuickSchedule()">+ Add</button></div>
+        <div id="homeEventsList"></div>
+      </div>
+    </div>
+
+    <div class="h-block" data-sec="home_works"><h2>Our Works</h2><button class="btn edit-only" onclick="addWork()">+ Work</button></div>
+    <div class="grid" id="homeWorksGrid" data-sec="home_works"></div>
+
+    <div class="card" style="margin-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;" data-sec="home_audition">
+      <div>
+        <span class="pill">OPEN CALL</span>
+        <h3 style="margin:6px 0 4px;">HAEUN Global Audition</h3>
+        <p class="muted" style="margin:0;color:var(--muted);">Vocal, Rap, Dance, Acting, Modeling, Songwriting & Producing.</p>
+      </div>
+      <button class="btn primary" onclick="switchTab('audition')">Apply Now</button>
+    </div>
+
+    <div class="grid-2" style="margin-top:24px;" data-sec="home_member_zone">
+      <div class="card">
+        <div class="h-block" style="margin-top:0;"><h3>Exclusive Member Content</h3><span class="pill">MEMBER ONLY</span></div>
+        <div id="homeExclusiveContent"></div>
+      </div>
+      <div class="card">
+        <div class="h-block" style="margin-top:0;"><h3>Member Special Events</h3><span class="pill">MEMBER ONLY</span></div>
+        <div id="homeMemberEvents"></div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:20px;">
+      <div class="card" data-sec="home_business">
+        <h3>Business & Partnership</h3>
+        <p style="color:var(--muted);">Brand endorsement, licensing, global tours & strategic collaborations.</p>
+        <button class="btn" onclick="switchTab('business')">Partnership Inquiry</button>
+      </div>
+      <div class="card" data-sec="home_newsletter">
+        <h3>Newsletter</h3>
+        <form id="newsletterForm" style="display:flex;gap:8px;">
+          <input type="email" required placeholder="Enter your email address" style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 11px;" />
+          <button class="btn primary" type="submit">Subscribe</button>
+        </form>
+        <small id="newsletterMsg" style="color:var(--muted);"></small>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ABOUT US -->
+  <section class="page" id="page-about">
+    <div class="h-block"><h2>About HAEUN Entertainment</h2></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="h-block" style="margin-top:0;"><h3>Company Introduction</h3><button class="btn edit-only" onclick="openAboutMediaEditor()">Edit Photo & Meta</button></div>
+        <img id="aboutPhoto" class="thumb" style="display:none;" alt="About HAEUN" />
+        <p id="aboutIntro" class="multiline-text" data-editable="agency.intro"></p>
+        <p data-editable="agency.metaLine"><strong>Founded:</strong> 2004 (Studio 2000) · <strong>Founder:</strong> Han Seo-jin · <strong>CEO & Chairwoman:</strong> Jang Mi-yeon</p>
+        <p data-editable="agency.hqLine"><strong>HQ:</strong> Seoul & Tokyo · <strong>Philosophy:</strong> "People are more beautiful than stars."</p>
+      </div>
+      <div class="card">
+        <div class="h-block" style="margin-top:0;"><h3>Global Network & Divisions</h3><button class="btn edit-only" onclick="addDivision()">+ Division</button></div>
+        <ul id="divisionsList" style="margin:0;padding-left:18px;"></ul>
+      </div>
+    </div>
+
+    <div class="h-block"><h3>Our History (2000–2026)</h3><button class="btn edit-only" onclick="addHistory()">+ Timeline</button></div>
+    <div class="card"><div id="historyList"></div></div>
+
+    <div class="h-block"><h3>CEO & Executive Leadership</h3><button class="btn edit-only" onclick="addExec()">+ Executive</button></div>
+    <div class="grid" id="execGrid"></div>
+
+    <div class="h-block"><h3>Awards & Achievements</h3><button class="btn edit-only" onclick="addAward()">+ Award</button></div>
+    <div class="grid" id="awardsGrid"></div>
+  </section>
+
+  <!-- 3. ARTISTS -->
+  <section class="page" id="page-artists">
+    <div class="h-block"><h2>Artists Directory</h2><button class="btn edit-only" onclick="openArtistModal()">+ Add Artist</button></div>
+    <div class="filters">
+      <input id="artistSearch" placeholder="Search artist / stage name..." />
+      <select id="artistCatFilter">
+        <option value="">All Categories</option>
+        <option>Music Groups</option><option>Singers</option><option>Actors</option><option>Actresses</option>
+        <option>Models</option><option>Dancers</option><option>Rappers</option><option>Musicians</option>
+        <option>Comedians</option><option>Entertainers</option><option>Creators</option><option>Producers</option>
+        <option>Directors</option><option>Trainees</option>
+      </select>
+      <select id="artistAlphaFilter">
+        <option value="">A–Z</option>
+        <option>A-F</option><option>G-L</option><option>M-R</option><option>S-Z</option>
+      </select>
+      <select id="artistStatusFilter">
+        <option value="">All Status</option><option value="Active">Active</option><option value="Former">Inactive / Former</option>
+      </select>
+      <select id="artistTagFilter">
+        <option value="">All Highlights</option><option value="Featured">Featured</option><option value="New">New</option><option value="Artist of the Month">Artist of the Month</option>
+      </select>
+    </div>
+    <div class="grid" id="artistsGrid"></div>
+  </section>
+
+  <!-- 4. GROUPS & LABELS -->
+  <section class="page" id="page-groups">
+    <div class="h-block"><h2>Groups & Labels</h2><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn edit-only" onclick="openDivisionLabelModal()">+ Add Division / Label</button><button class="btn edit-only" onclick="openGroupModal()">+ Add Group</button></div></div>
+    <div class="h-block" style="margin-top:8px;"><h3>Divisions & Sub-Labels</h3></div>
+    <div class="grid" id="groupLabelsGrid"></div>
+    <div class="h-block"><h3>Music Groups & Roster</h3></div>
+    <div class="grid" id="groupsGrid"></div>
+  </section>
+
+  <!-- 5. TRAINEES -->
+  <section class="page" id="page-trainees">
+    <div class="h-block"><h2>Trainee Development Division</h2><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn edit-only" onclick="openTrainingActivityModal()">+ Add Activity</button><button class="btn edit-only" onclick="openTraineeModal()">+ Add Trainee</button></div></div>
+    <div class="card">
+      <p class="multiline-text" data-editable="traineeIntro">Sistem pelatihan HAEUN mencakup Vocal, Dance, Rap, Acting, Language, Media Training, Personality Development, Monthly Evaluation, dan Debut Preparation (profil trainee hanya ditampilkan bila diizinkan).</p>
+      <div class="h-block" style="margin-top:16px;"><h3>Training Programs & Activities</h3></div>
+      <div class="grid" id="trainingActivitiesGrid"></div>
+      <div class="h-block"><h3>Public Trainee Profiles</h3></div>
+      <div class="grid" id="traineesGrid"></div>
+    </div>
+  </section>
+
+  <!-- 6. AUDITION -->
+  <section class="page" id="page-audition">
+    <div class="h-block"><h2>Audition & Recruitment</h2></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Official Audition Application</h3>
+        <form id="auditionForm">
+          <div class="field"><label>Full Name</label><input required name="name" placeholder="Full Name" /></div>
+          <div class="field"><label>Stage Name (Optional)</label><input name="stage" placeholder="Stage Name" /></div>
+          <div class="field"><label>Date of Birth</label><input type="date" required name="dob" /></div>
+          <div class="field"><label>Gender</label><select name="gender"><option>Prefer not to say</option><option>Female</option><option>Male</option></select></div>
+          <div class="field"><label>Nationality & City</label><input required name="location" placeholder="City & Country" /></div>
+          <div class="field"><label>Email & WhatsApp</label><input required name="contact" placeholder="email@example.com / +62..." /></div>
+          <div class="field"><label>Category</label><select name="cat"><option>Vocal</option><option>Dance</option><option>Rap</option><option>Acting</option><option>Modeling</option><option>Songwriting</option><option>Producing</option><option>Other</option></select></div>
+          <div class="field"><label>Portfolio / Video Link</label><input name="link" placeholder="https://..." /></div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:10px;"><input type="checkbox" required /> I agree to audition terms & privacy policy.</label>
+          <button class="btn primary" type="submit">Submit Application</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Application Tracking (Local Demo)</h3>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input id="trackCodeInput" placeholder="HAEUN-AUD-..." style="flex:1;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px 10px;" />
+          <button class="btn" id="trackBtn">Check</button>
+        </div>
+        <div id="trackResult"></div>
+        <hr style="border-color:var(--border);margin:16px 0;" />
+        <h4>Submitted Entries</h4>
+        <div id="auditionList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. NEWS & NOTICE -->
+  <section class="page" id="page-news">
+    <div class="h-block"><h2>News & Notice</h2><button class="btn edit-only" onclick="addQuickNews()">+ Add News</button></div>
+    <div class="grid" id="newsGrid"></div>
+  </section>
+
+  <!-- 8. SCHEDULE -->
+  <section class="page" id="page-schedule">
+    <div class="h-block"><h2>Schedule & Events</h2><button class="btn edit-only" onclick="openScheduleModal()">+ Add Schedule</button></div>
+    <div class="card"><table><thead><tr><th>Date</th><th>Artist / Group</th><th>Category</th><th>Event & Venue</th><th>Status</th><th class="edit-only">Actions</th></tr></thead><tbody id="scheduleBody"></tbody></table></div>
+  </section>
+
+  <!-- 9. DISCOGRAPHY & FILMOGRAPHY -->
+  <section class="page" id="page-catalog">
+    <div class="h-block">
+      <h2>Discography & Statistics (<span data-editable="agency.totalSales">49,882,197 Copies</span>)</h2>
+      <button class="btn edit-only" onclick="openStatModal()">+ Add Entry</button>
+    </div>
+    <div class="card"><table><thead><tr><th>Act</th><th>Debut</th><th>Albums</th><th>Sales</th><th>Concerts</th><th>Est. Attendance</th><th>Tier</th><th class="edit-only">Actions</th></tr></thead><tbody id="statsBody"></tbody></table></div>
+  </section>
+
+  <!-- 10. PROJECTS & PRODUCTIONS -->
+  <section class="page" id="page-projects">
+    <div class="h-block"><h2>Projects & Productions</h2><button class="btn edit-only" onclick="addWork()">+ Add Project</button></div>
+    <div class="grid" id="projectsGrid"></div>
+  </section>
+
+  <!-- 11. MEDIA -->
+  <section class="page" id="page-media">
+    <div class="h-block"><h2>Media Gallery</h2><button class="btn edit-only" onclick="addMediaItem()">+ Upload Photo</button></div>
+    <div class="grid" id="mediaGrid"></div>
+  </section>
+
+  <!-- 12. FAN COMMUNITY -->
+  <section class="page" id="page-fan">
+    <div class="h-block"><h2 data-editable="fanTitle">Fan Community — HAFACO by LINE</h2><button class="btn edit-only" onclick="openFanModal()">+ Add Fan Club</button></div>
+    <div class="grid" id="fanGrid"></div>
+  </section>
+
+  <!-- 13. MERCHANDISE & STORE -->
+  <section class="page" id="page-store">
+    <div class="h-block"><h2>Official Merchandise & Store</h2><button class="btn edit-only" onclick="openStoreModal()">+ Add Item</button></div>
+    <div class="grid" id="storeGrid"></div>
+    <div class="card" style="margin-top:18px;"><div class="h-block" style="margin-top:0;"><h3>Cart (<span id="cartCount">0</span>)</h3><button class="btn" onclick="clearCart()">Clear Cart</button></div><div id="cartItems"></div></div>
+  </section>
+
+  <!-- 14. BUSINESS & PARTNERSHIP -->
+  <section class="page" id="page-business">
+    <div class="h-block"><h2>Business & Partnership</h2></div>
+    <div class="card">
+      <p>Partners: Apple Inc., Audi AG, Universal Music Group, Sony Music Entertainment, LINE Corporation, Kering Group, Warner Music Group, Republic Records, Spotify, Live Nation, DHL, FedEx.</p>
+      <form id="bizForm" class="grid-2">
+        <div class="field"><label>Company Name</label><input required placeholder="Brand / Company" /></div>
+        <div class="field"><label>Business Email</label><input type="email" required placeholder="partner@company.com" /></div>
+        <div class="field"><label>Category</label><select><option>Brand Endorsement</option><option>Artist Booking</option><option>Music Licensing</option><option>Event Partnership</option></select></div>
+        <div class="field"><label>Budget Range</label><input placeholder="Optional" /></div>
+        <div class="field" style="grid-column:1/-1;"><label>Proposal Details</label><textarea rows="3"></textarea></div>
+        <div style="grid-column:1/-1;"><button class="btn primary" type="submit">Send Inquiry</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 15. CAREERS -->
+  <section class="page" id="page-careers">
+    <div class="h-block"><h2>Careers</h2><button class="btn edit-only" onclick="openCareerModal()">+ Add Position</button></div>
+    <div class="grid" id="careersGrid"></div>
+  </section>
+
+  <!-- 16. CONTACT US -->
+  <section class="page" id="page-contact">
+    <div class="h-block"><h2>Contact Us</h2><button class="btn edit-only" onclick="openContactModal()">+ Add Office</button></div>
+    <div class="grid-2" id="contactGrid"></div>
+  </section>
+
+  <!-- HIDDEN TAB: GROUP MEMBERS -->
+  <section class="page" id="page-group-members">
+    <div class="h-block">
+      <div>
+        <button class="btn" onclick="switchTab('artists')">← Back to Artists</button>
+        <h2 id="gmTitle" style="margin-top:8px;">Group Members</h2>
+        <p id="gmSub" style="color:var(--muted);margin:0;"></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn edit-only" id="gmEditGroupBtn">+ Add / Edit Member</button>
+      </div>
+    </div>
+    <div class="grid" id="groupMembersGrid"></div>
+  </section>
+
+  <!-- HIDDEN TAB: FULL INDIVIDUAL PROFILE (ENGLISH) -->
+  <section class="page" id="page-artist-profile">
+    <div class="h-block">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" id="apBackBtn">← Back</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primary edit-only" id="apEditFullBtn">Edit Full Profile</button>
+      </div>
+    </div>
+    <div id="artistProfileContent"></div>
+  </section>
+
+  <!-- HIDDEN TAB: EXECUTIVE PROFILE -->
+  <section class="page" id="page-exec-profile">
+    <div class="h-block">
+      <button class="btn" onclick="switchTab('about')">← Back to About Us</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primary edit-only" id="epEditBtn">Edit Executive Profile</button>
+        <button class="btn danger edit-only" id="epDeleteBtn">Hapus Executive</button>
+      </div>
+    </div>
+    <div id="execProfileContent"></div>
+  </section>
+
+
+  <!-- HIDDEN TAB: MEMBER ACCOUNT PROFILE -->
+  <section class="page" id="page-member-account">
+    <div class="h-block">
+      <div>
+        <button class="btn" onclick="switchTab('home')">← Back to Home</button>
+        <h2 style="margin-top:8px;">Member Account Profile</h2>
+      </div>
+      <button class="btn danger" id="logoutAccountBtn">Log out</button>
+    </div>
+    <div id="memberAccountContent"></div>
+  </section>
+
+</main>
+
+<!-- 17. FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <strong data-editable="agency.name">HAEUN Entertainment</strong>
+      <p class="multiline-text" style="color:var(--muted);font-size:13px;">Creating Artists. Building Legacies.</p>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul class="footer-links">
+        <li><button type="button" onclick="switchTab('about')">About Us</button></li>
+        <li><button type="button" onclick="switchTab('groups')">Groups & Labels</button></li>
+        <li><button type="button" onclick="switchTab('careers')">Careers</button></li>
+        <li><button type="button" onclick="switchTab('business')">Business & Partnership</button></li>
+        <li><button type="button" onclick="switchTab('contact')">Contact Us</button></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Artists</h4>
+      <ul class="footer-links">
+        <li><button type="button" onclick="switchTab('artists')">Artists Directory</button></li>
+        <li><button type="button" onclick="openGroupMembersTab('1hearts')">1Hearts Members</button></li>
+        <li><button type="button" onclick="openGroupMembersTab('gf4u')">GF4U Members</button></li>
+        <li><button type="button" onclick="switchTab('trainees')">Trainees</button></li>
+        <li><button type="button" onclick="switchTab('catalog')">Discography</button></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Media & Audition</h4>
+      <ul class="footer-links">
+        <li><button type="button" onclick="switchTab('news')">News & Notice</button></li>
+        <li><button type="button" onclick="switchTab('schedule')">Schedule</button></li>
+        <li><button type="button" onclick="switchTab('projects')">Projects</button></li>
+        <li><button type="button" onclick="switchTab('media')">Media Gallery</button></li>
+        <li><button type="button" onclick="switchTab('fan')">Fan Club</button></li>
+        <li><button type="button" onclick="switchTab('store')">Store</button></li>
+        <li><button type="button" onclick="switchTab('audition')">Global Audition</button></li>
+      </ul>
+    </div>
+  </div>
+  <div style="max-width:1220px;margin:20px auto 0;font-size:12px;color:var(--muted);">© 2026 HAEUN Entertainment. All rights reserved.</div>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_PIN = "2712";
+const STORAGE_KEY = "HAEUN_CMS_STATE_V11";
+
+const DEFAULT_DATA = {
+  theme: "dark",
+  hiddenSections: [],
+  agency: {
+    name: "HAEUN Entertainment",
+    tagline: "Music, Talent Management & Creative Production — Seoul & Tokyo",
+    philosophy: "People are more beautiful than stars.",
+    intro: "Didirikan pada 2004 oleh Han Seo-jin (berawal dari HAEUN Studio 2000). Di bawah Jang Mi-yeon sejak 2014, HAEUN berkembang menjadi agensi hiburan global dengan pusat di Seoul & Tokyo.",
+    logo: "",
+    heroBg: "",
+    aboutPhoto: "",
+    metaLine: "Founded: 2004 (Studio 2000) · Founder: Han Seo-jin · CEO & Chairwoman: Jang Mi-yeon",
+    hqLine: "HQ: Seoul & Tokyo · Philosophy: \"People are more beautiful than stars.\"",
+    totalSales: "49,882,197 Copies"
+  },
+  heroSlides: [
+    { src: '', type: 'image', caption: '' },
+    { src: '', type: 'image', caption: '' },
+    { src: '', type: 'image', caption: '' },
+    { src: '', type: 'image', caption: '' }
+  ],
+  fanTitle: "Fan Community — HAFACO by LINE",
+  fanClubs: [
+    { id: "fc1", name: "1Dreams", desc: "Official Fan Club for 1Hearts.", hafacoMembers: "", photo: "" },
+    { id: "fc2", name: "4Ever", desc: "Official Fan Club for GF4U.", hafacoMembers: "", photo: "" },
+    { id: "fc3", name: "Exp", desc: "Official Fan Club for NXG.", hafacoMembers: "", photo: "" },
+    { id: "fc4", name: "Lumina", desc: "Official Fan Club for Luma.", hafacoMembers: "", photo: "" }
+  ],
+  groupLabels: [
+    { id: "gl1", name: "Music Division", type: "Division", desc: "Vocal groups, soloists, bands & HAEUN Signature Sound.", photo: "" },
+    { id: "gl2", name: "Actor Division", type: "Division", desc: "Film, drama, web series, theater & commercial talent.", photo: "" },
+    { id: "gl3", name: "Model Division", type: "Division", desc: "Runway, editorial, magazine covers & brand ambassadors.", photo: "" },
+    { id: "gl4", name: "Global Artist Division", type: "Division", desc: "International tours, cross-border promotions & regional acts.", photo: "" },
+    { id: "gl5", name: "Production Label", type: "Label", desc: "HAEUN Music Lab & in-house audio/visual production.", photo: "" },
+    { id: "gl6", name: "Independent Label", type: "Label", desc: "Creator-led imprints, boutique projects & collaborations.", photo: "" }
+  ],
+  traineeIntro: "Sistem pelatihan HAEUN mencakup Vocal, Dance, Rap, Acting, Language, Media Training, Personality Development, Monthly Evaluation, dan Debut Preparation (profil trainee hanya ditampilkan bila diizinkan).",
+  trainingActivities: [
+    { id: "ta1", name: "Vocal & Ear Training", schedule: "Senin–Jumat", desc: "Pitch control, harmony, studio recording & stamina." },
+    { id: "ta2", name: "Dance & Choreography", schedule: "Senin–Sabtu", desc: "Precision, synchronization, freestyle & stage presence." },
+    { id: "ta3", name: "Rap & Lyricism", schedule: "Selasa–Kamis", desc: "Flow, breath control, songwriting & booth delivery." },
+    { id: "ta4", name: "Acting, Language & Media", schedule: "Rabu–Sabtu", desc: "Camera acting, KR/JP/EN/ID coaching, interview & monthly evaluation." }
+  ],
+  careers: [
+    { id: "c1", role: "A&R Manager", meta: "Seoul / Tokyo · Full-time", status: "Open", photo: "" },
+    { id: "c2", role: "Creative Producer", meta: "HAEUN IP & Creative · Hybrid", status: "Open", photo: "" },
+    { id: "c3", role: "Global Tour Coordinator", meta: "HAEUN Live · International", status: "Open", photo: "" }
+  ],
+  contacts: [
+    { id: "ct1", title: "Korea HQ", address: "38 Yeonmujang-gil, Seongsu-dong 2-ga, Seongdong-gu, Seoul 04784", photo: "" },
+    { id: "ct2", title: "Japan HQ", address: "5-30-2 Jingumae, Shibuya-ku, Tokyo 150-0001, Japan", photo: "" }
+  ],
+  divisions: [
+    "HAEUN Music Lab (Cheongdam-dong, Seoul)",
+    "HAEUN Academy (Jamsil-dong, Seoul)",
+    "HAEUN Global",
+    "HAEUN IP & Creative Business",
+    "HAEUN Live",
+    "HAFACO by LINE",
+    "SHRIN (with Kering Group)"
+  ],
+  history: [
+    { year: "2000–2004", text: "HAEUN Studio berdiri di Seoul dan bertransformasi menjadi HAEUN Entertainment." },
+    { year: "2005–2013", text: "Era awal NØCT & HRN, kerja sama Sony Music Japan, lalu restrukturisasi di bawah Jang Mi-yeon." },
+    { year: "2014–2020", text: "Filosofi 'People are more beautiful than stars.', kontrak revolusioner Seo Eun-kyung, debut 1Hearts, 2Choice, TripleA." },
+    { year: "2021–2026", text: "Era DHS & ekspansi global: debut GF4U, NXG, Luma; cabang US, China, Indonesia & Jerman." }
+  ],
+  groupMembers: {
+    "1hearts": [
+      { id: "m_1h_1", fullName: "Kim Hae-in", stageName: "Haein", birthDate: "2001-03-14", birthPlace: "Seoul, South Korea", nationality: "South Korean", height: "167 cm", bloodType: "A", languages: "Korean, English, Japanese", role: "Leader, Main Vocalist", debutYear: "2015", joinedAgency: "2013", social: "@haein.1hearts", bio: "Vocal leader of flagship girl group 1Hearts.", careerHistory: "1Hearts debut, OSTs, 2024 WHO mental health advocacy.", filmography: "—", discography: "Love Radar, Perfect Velvet, Retro Future, TIMELESS, The Grand Finale", tvShows: "Weekly Idol, Knowing Bros", modeling: "SHRIN Campaign", endorsements: "Audrey Beauty", awards: "WHO Advocate Award", skills: "Vocal arrangement, piano", banner16x9: "", photo: "", officialPhotos: "", conceptPhotos: "", btsPhotos: "", photoshootPhotos: "", schedule: "World Tour Encore", upcomingProjects: "Solo OST", ongoingProjects: "1Hearts Special", pastProjects: "TIMELESS Era", announcements: "Encore dates announced", officialSocial: "Instagram, X, HAFACO", fanCommunity: "HAFACO by LINE", merchandise: "Lightstick, Photobook", fanClub: "1Dreams", businessContact: "business@haeun.kr" },
+      { id: "m_1h_2", fullName: "Seo Chae-ryeong", stageName: "Chaeryeong", birthDate: "2002-01-09", birthPlace: "Busan, South Korea", nationality: "South Korean", height: "166 cm", bloodType: "O", languages: "Korean, Japanese, English", role: "Main Dancer, Lead Vocalist", debutYear: "2015", joinedAgency: "2013", social: "@chaeryeong.1hearts", bio: "Lead choreographer and stage performer of 1Hearts.", careerHistory: "1Hearts debut, dance specials.", filmography: "—", discography: "1Hearts Discography", tvShows: "Street Dance Showcase", modeling: "Editorial covers", endorsements: "Sportswear", awards: "Best Performance", skills: "Contemporary, hip-hop", banner16x9: "", photo: "" },
+      { id: "m_1h_3", fullName: "Lee Ji-eun", stageName: "Jieun", birthDate: "2002-06-22", birthPlace: "Incheon, South Korea", nationality: "South Korean", height: "165 cm", bloodType: "B", languages: "Korean, English", role: "Lead Vocalist", debutYear: "2015", joinedAgency: "2014", social: "@jieun.1hearts", bio: "Emotional vocal color of 1Hearts.", careerHistory: "1Hearts debut, radio host.", filmography: "—", discography: "1Hearts Discography", tvShows: "Music Bank Special", modeling: "—", endorsements: "Skincare", awards: "Vocal Award", skills: "Songwriting", banner16x9: "", photo: "" },
+      { id: "m_1h_4", fullName: "Tanaka Sora", stageName: "Sora", birthDate: "2003-04-18", birthPlace: "Tokyo, Japan", nationality: "Japanese", height: "164 cm", bloodType: "AB", languages: "Japanese, Korean, English", role: "Sub Vocalist, Visual", debutYear: "2015", joinedAgency: "2014", social: "@sora.1hearts", bio: "Tokyo-born visual and Japan promotion bridge.", careerHistory: "1Hearts JP promotions.", filmography: "—", discography: "1Hearts Discography", tvShows: "Kohaku Special", modeling: "Tokyo Girls Collection", endorsements: "Lifestyle", awards: "Asia Icon", skills: "Photography, hosting", banner16x9: "", photo: "" },
+      { id: "m_1h_5", fullName: "Park Min-seo", stageName: "Minseo", birthDate: "2003-11-05", birthPlace: "Daegu, South Korea", nationality: "South Korean", height: "168 cm", bloodType: "A", languages: "Korean, English", role: "Lead Rapper, Maknae", debutYear: "2015", joinedAgency: "2014", social: "@minseo.1hearts", bio: "Rapper and youngest member of 1Hearts.", careerHistory: "1Hearts debut, mixtape drops.", filmography: "—", discography: "1Hearts Discography", tvShows: "Show Me Special", modeling: "Streetwear", endorsements: "Audio Gear", awards: "Rap Feature", skills: "Rap writing, beatmaking", banner16x9: "", photo: "" }
+    ],
+    "gf4u": [
+      { id: "m_gf_1", fullName: "Kang Ji-yoo", stageName: "Jiyou", birthDate: "2002-08-12", birthPlace: "Seoul, South Korea", nationality: "South Korean", height: "167 cm", bloodType: "A", languages: "Korean, English, Japanese", role: "Leader, All-Rounder", debutYear: "2021", joinedAgency: "2019", social: "@jiyou.gf4u", bio: "Leader and sole All-Rounder of GF4U.", careerHistory: "GF4U debut, Digital Desert.", filmography: "Cameo Drama", discography: "Big Dreamers", tvShows: "Variety MC", modeling: "Luxury Watch", endorsements: "Global Tech", awards: "Grammy Nominee (Group)", skills: "Vocals, rap, dance, producing", banner16x9: "", photo: "" }
+    ]
+  },
+  executives: [
+    { role: "CEO & Chairwoman", name: "Jang Mi-yeon (장미연)", birthDate: "1978-05-11", birthPlace: "Seoul, South Korea", education: "USC Marshall MBA; Columbia University", workHistory: "Ex-SM Entertainment; Warner Music Korea; CEO HAEUN Entertainment (2014–present)", bio: "USC & Columbia MBA · Ex-SM & Warner Music Korea", photo: "" },
+    { role: "CEO HAEUN Music Lab & CEP", name: "Do Hyun-soo / DHS (도현수)", bio: "Berklee & RCM · HAEUN Signature Sound" },
+    { role: "COO", name: "Choi Min-ah (최민아)", bio: "Operations & Live Events" },
+    { role: "CFO", name: "Park Ji-eun (박지은)", bio: "Finance & Strategy" },
+    { role: "CLO", name: "Seo Eun-kyung (서은경)", bio: "Revolutionary Artist Contracts" },
+    { role: "CCO", name: "Kim Seulgi (김슬기)", bio: "Visual & Creative Direction" },
+    { role: "CMO / CGBO / CMHC / CHRO", name: "Han Ye-rin · Amelia C. Bennett · Baek Ji-won · Sarah E. Morgan", bio: "Global Marketing, Partnerships, Mental Health & HR" }
+  ],
+  awards: [
+    { act: "1Hearts", title: "WHO Global Mental Health Advocate Award (2024) · Grammy Nominee" },
+    { act: "GF4U", title: "Grammy Nominee (Digital Desert) · Japan Record Awards · UNICEF" },
+    { act: "NXG", title: "Golden Disc Rookie · MAMA · Seoul Music Awards" }
+  ],
+  artists: [
+    { id: "1hearts", name: "1Hearts", stage: "1Dreams Fandom", category: "Music Groups", status: "Active", tag: "Featured", debut: "2015", bio: "Members: Jieun, Chaeryeong, Sora, Minseo, Haein. Flagship legacy group.", photo: "" },
+    { id: "gf4u", name: "GF4U", stage: "4Ever Fandom", category: "Music Groups", status: "Active", tag: "Featured", debut: "2021", bio: "Members: Jiyou, Yeona, Sua, Lyn. Best-selling global vocal group.", photo: "" },
+    { id: "nxg", name: "NXG", stage: "Exp Fandom", category: "Music Groups", status: "Active", tag: "Artist of the Month", debut: "2023", bio: "Members: Yujin, Rei, Nari, Minha. Futuristic elegance.", photo: "" },
+    { id: "luma", name: "Luma", stage: "Lumina Fandom", category: "Music Groups", status: "Active", tag: "New", debut: "2025", bio: "Members: Ahyoon, Haewon, Livia, Seorin. Soft dreamy youth.", photo: "" },
+    { id: "noct", name: "NØCT", stage: "Band", category: "Musicians", status: "Former", tag: "", debut: "2005", bio: "Alternative pop-rock debut act (2005–2011).", photo: "" },
+    { id: "hrn", name: "HRN", stage: "Group", category: "Music Groups", status: "Former", tag: "", debut: "2009", bio: "Former group (2009–2013).", photo: "" }
+  ],
+  groups: [
+    { id: "g1", name: "1Hearts", division: "Music Division", fandom: "1Dreams", debut: "2015", status: "Active", members: "Jieun, Chaeryeong, Sora, Minseo, Haein", photo: "" },
+    { name: "GF4U", fandom: "4Ever", debut: "2021", status: "Active", members: "Jiyou, Yeona, Sua, Lyn" },
+    { name: "NXG", fandom: "Exp", debut: "2023", status: "Active", members: "Yujin, Rei, Nari, Minha" },
+    { name: "Luma", fandom: "Lumina", debut: "2025", status: "Active", members: "Ahyoon, Haewon, Livia, Seorin" }
+  ],
+  trainees: [
+    { name: "Public Trainee #01", focus: "Vocal & Composition", note: "Monthly Evaluation Passed" },
+    { name: "Public Trainee #02", focus: "Dance & Performance", note: "Global Showcase Prep" }
+  ],
+  news: [
+    { title: "GF4U Big Dreamers World Tour Recap", cat: "Concert", date: "2026-11", body: "Stadium dates across Tokyo, Seoul, Jakarta, London & LA." },
+    { title: "Luma 'Manggo Sugar' Asia Tour Announced", cat: "Comeback", date: "2026-10", body: "Stops in Tokyo, Osaka, Singapore, Jakarta & Seoul." }
+  ],
+  schedule: [
+    { date: "2027-01-18", act: "NXG", cat: "Showcase", event: "Minie Mine Mind Encore — Seoul", status: "Confirmed" },
+    { date: "2027-02-14", act: "HAEUN Academy", cat: "Audition", event: "Global Open Audition (Online & Tokyo)", status: "Open" }
+  ],
+  works: [
+    { title: "HAEUN Signature Sound Lab", type: "Music Production", year: "2026", desc: "Fusion pop, R&B, electronic & orchestral arrangements led by DHS." },
+    { title: "SHRIN x Kering Campaign", type: "Fashion Campaign", year: "2026", desc: "Editorial & lifestyle direction across Seoul, Paris & Tokyo." }
+  ],
+  media: [],
+  store: [
+    { id: "m1", title: "GF4U — Big Dreamers (Album)", price: 28, stock: "In Stock", photo: "" },
+    { id: "m2", title: "1Hearts — The Grand Finale Photobook", price: 42, stock: "Limited" },
+    { id: "m3", title: "HAEUN Official Lightstick", price: 65, stock: "In Stock" }
+  ],
+  stats: [
+    { act: "NØCT", debut: "2005", albums: "7", sales: "1.36M", concerts: "12", att: "22.5K", tier: "Legacy Act" },
+    { act: "HRN", debut: "2009", albums: "7", sales: "1.07M", concerts: "10", att: "22.3K", tier: "Established Legacy" },
+    { act: "1Hearts", debut: "2015", albums: "11", sales: "12.36M", concerts: "41", att: "2.7M", tier: "Flagship Legacy" },
+    { act: "2Choice", debut: "2018", albums: "6", sales: "2.33M", concerts: "7", att: "24.7K", tier: "Cult Following" },
+    { act: "TripleA", debut: "2019", albums: "3", sales: "942.9K", concerts: "6", att: "14.9K", tier: "Short-Lived Legacy" },
+    { act: "GF4U", debut: "2021", albums: "9", sales: "18.24M", concerts: "44", att: "2.58M", tier: "Best-Selling Global" },
+    { act: "NXG", debut: "2023", albums: "6", sales: "8.12M", concerts: "16", att: "722.4K", tier: "Fastest-Rising" },
+    { act: "Luma", debut: "2025", albums: "3", sales: "2.82M", concerts: "8", att: "68.3K", tier: "High Growth" }
+  ],
+  exclusiveContent: [
+    { id: "ex1", title: "1Hearts — Royal Ivory Behind-the-Scenes Voice Note", tag: "Audio & Photo", desc: "Akses eksklusif catatan studio & polaroid digital untuk member aktif." },
+    { id: "ex2", title: "GF4U — Rehearsal Cam (Seoul Dome)", tag: "Video Pass", desc: "Cuplikan latihan koreografi & pesan member khusus HAFACO." }
+  ],
+  memberEvents: [
+    { id: "me1", title: "HAFACO Private Listening Party", date: "2027-02-20", slot: "Online / LINE" },
+    { id: "me2", title: "1Hearts & GF4U Fan Q&A Raffle", date: "2027-03-08", slot: "Member Seat" }
+  ],
+  memberAccounts: {},
+  memberFavorites: {},
+  memberEventRsvps: {},
+  auditions: [],
+  cart: []
+};
+
+let state = loadState();
+let isAdmin = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("HAEUN_CMS_STATE_V10_1") || localStorage.getItem("HAEUN_CMS_STATE_V10") || localStorage.getItem("HAEUN_CMS_STATE_V9") || localStorage.getItem("HAEUN_CMS_STATE_V8") || localStorage.getItem("HAEUN_CMS_STATE_V7") || localStorage.getItem("HAEUN_CMS_STATE_V6") || localStorage.getItem("HAEUN_CMS_STATE_V5") || localStorage.getItem("HAEUN_CMS_STATE_V4") || localStorage.getItem("HAEUN_CMS_STATE_V3") || localStorage.getItem("HAEUN_CMS_STATE_V2") || localStorage.getItem("HAEUN_CMS_STATE_V1");
+    if (!raw) return structuredClone(DEFAULT_DATA);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_DATA),
+      ...parsed,
+      agency: { ...structuredClone(DEFAULT_DATA).agency, ...(parsed.agency || {}) }
+    };
+  } catch {
+    return structuredClone(DEFAULT_DATA);
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const pill = document.getElementById("saveStatusPill");
+    if (pill) {
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      pill.textContent = "Auto-Saved · " + t;
+    }
+  } catch (err) {
+    toast("Storage penuh — gunakan URL media eksternal");
+  }
+}
+
+function finishAdminEdit(msg = "Tersimpan", targetTab = null) {
+  saveState();
+  closeModal();
+  if (targetTab) {
+    switchTab(targetTab);
+  }
+  renderAll();
+  if (isAdmin) {
+    syncAuthButton();
+    renderMemberZones();
+  }
+  toast(msg);
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+const TABS = [
+  ["home","Home"],["about","About Us"],["artists","Artists"],["groups","Groups & Labels"],
+  ["trainees","Trainees"],["audition","Audition"],["news","News"],["schedule","Schedule"],
+  ["catalog","Discography"],["projects","Projects"],["media","Media"],["fan","Fan Club"],
+  ["store","Store"],["business","Business"],["careers","Careers"],["contact","Contact"],
+  ["group-members","Group Members",true],["artist-profile","Artist Profile",true],["exec-profile","Executive Profile",true],["member-account","Account",true]
+];
+
+function buildNav() {
+  const nav = document.getElementById("mainNav");
+  nav.innerHTML = TABS.map(([id, lbl, hidden], i) => `<button data-tab="${id}" class="${i===0?'active ':''}${hidden?'hidden-nav':''}">${lbl}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+}
+function switchTab(id) {
+  document.querySelectorAll("section.page").forEach(s => s.classList.toggle("active", s.id === "page-" + id));
+  document.querySelectorAll("#mainNav button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+function escapeMultiline(v) {
+  if (!v) return "";
+  return String(v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fileToDataUrl(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+let heroSlideIdx = 0;
+let heroSlideTimer = null;
+
+function getHeroSlideList() {
+  const slides = Array.isArray(state.heroSlides) && state.heroSlides.length ? state.heroSlides.filter(s => s && s.src) : [];
+  if (slides.length) return slides;
+  if (state.agency.heroBg) return [{ src: state.agency.heroBg, caption: state.agency.name }];
+  return [];
+}
+
+function renderHeroSlideshow() {
+  const container = document.getElementById("heroSlides");
+  const dotsEl = document.getElementById("heroDots");
+  const capEl = document.getElementById("heroCaption");
+  if (!container || !dotsEl || !capEl) return;
+
+  const slides = getHeroSlideList();
+  if (!slides.length) {
+    container.innerHTML = "";
+    dotsEl.innerHTML = "";
+    capEl.textContent = "";
+    return;
+  }
+  if (heroSlideIdx >= slides.length) heroSlideIdx = 0;
+
+  container.innerHTML = slides.map((s, i) => {
+    const isVid = s.type === 'video' || /^data:video\/|\.(mp4|webm|ogg|mov)(\?|$)/i.test(s.src || '');
+    const alt = (s.caption || 'HAEUN Hero').replace(/"/g, '&quot;');
+    if (isVid) {
+      return `<video class="hero-slide ${i === heroSlideIdx ? 'active' : ''}" src="${s.src}" autoplay muted loop playsinline></video>`;
+    }
+    return `<img class="hero-slide ${i === heroSlideIdx ? 'active' : ''}" src="${s.src}" alt="${alt}" />`;
+  }).join("");
+  dotsEl.innerHTML = slides.map((s, i) => `<button class="hero-dot ${i === heroSlideIdx ? 'active' : ''}" aria-label="Slide ${i + 1}" onclick="setHeroSlide(${i})"></button>`).join("");
+  capEl.textContent = slides[heroSlideIdx].caption || `Slide ${heroSlideIdx + 1}`;
+
+  clearInterval(heroSlideTimer);
+  if (slides.length > 1) {
+    heroSlideTimer = setInterval(() => {
+      heroSlideIdx = (heroSlideIdx + 1) % slides.length;
+      syncHeroSlideClasses(slides);
+    }, 5600);
+  }
+}
+
+function syncHeroSlideClasses(slides) {
+  const imgs = document.querySelectorAll("#heroSlides .hero-slide");
+  const dots = document.querySelectorAll("#heroDots .hero-dot");
+  const capEl = document.getElementById("heroCaption");
+  imgs.forEach((img, i) => img.classList.toggle("active", i === heroSlideIdx));
+  dots.forEach((dot, i) => dot.classList.toggle("active", i === heroSlideIdx));
+  if (capEl && slides[heroSlideIdx]) capEl.textContent = slides[heroSlideIdx].caption || `Slide ${heroSlideIdx + 1}`;
+}
+
+function setHeroSlide(i) {
+  const slides = getHeroSlideList();
+  if (!slides.length) return;
+  heroSlideIdx = (i + slides.length) % slides.length;
+  syncHeroSlideClasses(slides);
+  renderHeroSlideshow();
+}
+
+function renderAll() {
+  document.documentElement.dataset.theme = state.theme || "dark";
+  const hdrLogo = document.getElementById("hdrLogo"); if (state.agency.logo) { hdrLogo.src = state.agency.logo; hdrLogo.style.display = ""; } else { hdrLogo.removeAttribute("src"); hdrLogo.style.display = "none"; }
+  renderHeroSlideshow();
+
+  document.querySelectorAll("[data-editable]").forEach(el => {
+    const path = el.dataset.editable.split(".");
+    let val = state;
+    for (const k of path) val = val?.[k];
+    if (typeof val === "string") el.textContent = val;
+  });
+
+  document.querySelectorAll("[data-sec]").forEach(el => {
+    el.classList.toggle("hidden-sec", state.hiddenSections.includes(el.dataset.sec));
+  });
+
+  // Featured Artists
+  const feat = state.artists.filter(a => a.tag === "Featured" || a.status === "Active").slice(0, 4);
+  document.getElementById("homeFeaturedArtists").innerHTML = feat.map(a => artistCardHtml(a)).join("");
+
+  // News & Events
+  document.getElementById("homeNewsList").innerHTML = state.news.slice(0, 4).map(n => `<div style="margin-bottom:10px;"><strong>${n.title}</strong> <span class="pill">${n.cat}</span><br><small style="color:var(--muted);">${n.date} — ${n.body}</small></div>`).join("");
+  document.getElementById("homeEventsList").innerHTML = state.schedule.slice(0, 4).map(s => `<div style="margin-bottom:10px;"><strong>${s.act}</strong> · ${s.event}<br><small style="color:var(--muted);">${s.date} · ${s.cat} · ${s.status}</small></div>`).join("");
+
+  // Works
+  const worksHtml = state.works.map((w, i) => `<div class="card"><span class="pill">${w.type} · ${w.year}</span><h4 style="margin:8px 0 4px;">${w.title}</h4><p style="color:var(--muted);font-size:13px;">${w.desc}</p><button class="btn edit-only" onclick="delWork(${i})">Delete</button></div>`).join("");
+  document.getElementById("homeWorksGrid").innerHTML = worksHtml;
+  document.getElementById("projectsGrid").innerHTML = worksHtml;
+
+  // About
+  const aboutImg = document.getElementById("aboutPhoto");
+  if (state.agency.aboutPhoto) { aboutImg.src = state.agency.aboutPhoto; aboutImg.style.display = "block"; }
+  else { aboutImg.style.display = "none"; }
+  document.getElementById("divisionsList").innerHTML = state.divisions.map((d, i) => `<li>${d} <button class="btn edit-only" style="padding:2px 6px;font-size:11px;" onclick="editDivision(${i})">Edit</button> <button class="btn danger edit-only" style="padding:2px 6px;font-size:11px;" onclick="delDivision(${i})">x</button></li>`).join("");
+  document.getElementById("historyList").innerHTML = state.history.map((h, i) => `<p><strong>${h.year}:</strong> ${h.text} <button class="btn edit-only" onclick="delHistory(${i})">x</button></p>`).join("");
+  document.getElementById("execGrid").innerHTML = state.executives.map((e, i) => `<div class="card exec-photo-card" style="position:relative;" onclick="openExecProfile(${i})" title="${(e.name||'Executive').replace(/"/g,'&quot;')}">${e.photo?`<img class="exec-only-img" src="${e.photo}" alt="${(e.name||'Executive').replace(/"/g,'&quot;')}" />`:`<div class="exec-photo-placeholder">${e.name || 'Executive'}</div>`}<div class="edit-only" style="position:absolute;top:8px;right:8px;gap:4px;z-index:2;" onclick="event.stopPropagation();"><button class="btn" style="padding:4px 8px;font-size:11px;background:rgba(18,22,32,0.88);" onclick="openExecModal(${i})">Edit</button><button class="btn danger" style="padding:4px 8px;font-size:11px;background:rgba(229,83,83,0.9);color:#fff;" onclick="delExec(${i})">Hapus</button></div></div>`).join("");
+  document.getElementById("awardsGrid").innerHTML = state.awards.map((a, i) => `<div class="card"><strong>${a.act}</strong><p style="color:var(--muted);font-size:13px;margin:6px 0 8px;">${a.title}</p><div style="display:flex;gap:6px;"><button class="btn edit-only" onclick="editAward(${i})">Edit</button><button class="btn danger edit-only" onclick="delAward(${i})">Del</button></div></div>`).join("");
+
+  // Artists Directory
+  renderArtistsGrid();
+
+  // Group Divisions & Labels
+  document.getElementById("groupLabelsGrid").innerHTML = (state.groupLabels || []).map((gl, i) => `<div class="card">${gl.photo?`<img class="thumb" src="${gl.photo}" alt="${gl.name}" />`:''}<span class="pill">${gl.type || "Division/Label"}</span><h3 style="margin:8px 0 4px;">${gl.name}</h3><p style="color:var(--muted);font-size:13px;">${gl.desc || ""}</p><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn edit-only" onclick="openDivisionLabelModal(${i})">Edit</button><button class="btn danger edit-only" onclick="delDivisionLabel(${i})">Del</button></div></div>`).join("");
+
+  // Groups
+  document.getElementById("groupsGrid").innerHTML = state.groups.map((g, i) => `<div class="card">${g.photo?`<img class="thumb" src="${g.photo}" alt="${g.name}" />`:''}<span class="pill ${g.status==='Active'?'active-pill':''}">${g.status}</span> ${g.division?`<span class="pill">${g.division}</span>`:''}<h3 style="margin:8px 0 4px;">${g.name}</h3><p style="font-size:13px;">Fandom: <strong>${g.fandom}</strong> · Debut: ${g.debut}</p><p style="color:var(--muted);font-size:13px;">${g.members}</p><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn edit-only" onclick="openGroupModal(${i})">Edit</button><button class="btn danger edit-only" onclick="delGroup(${i})">Del</button></div></div>`).join("");
+
+  // Training Activities & Trainees
+  document.getElementById("trainingActivitiesGrid").innerHTML = (state.trainingActivities || []).map((ta, i) => `<div class="card"><span class="pill">${ta.schedule || "Program"}</span><h4 style="margin:8px 0 4px;">${ta.name}</h4><p style="color:var(--muted);font-size:13px;">${ta.desc || ""}</p><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn edit-only" onclick="openTrainingActivityModal(${i})">Edit</button><button class="btn danger edit-only" onclick="delTrainingActivity(${i})">Del</button></div></div>`).join("");
+  document.getElementById("traineesGrid").innerHTML = state.trainees.map((t, i) => `<div class="card"><h4>${t.name}</h4><p style="color:var(--muted);font-size:13px;">${t.focus} — ${t.note}</p><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn edit-only" onclick="openTraineeModal(${i})">Edit</button><button class="btn danger edit-only" onclick="delTrainee(${i})">Del</button></div></div>`).join("");
+
+  // News Page
+  document.getElementById("newsGrid").innerHTML = state.news.map((n, i) => `<div class="card"><span class="pill">${n.cat} · ${n.date}</span><h3 style="margin:8px 0 4px;">${n.title}</h3><p class="multiline-text" style="color:var(--muted);font-size:13px;">${escapeMultiline(n.body)}</p><button class="btn edit-only" onclick="delNews(${i})">Delete</button></div>`).join("");
+
+  // Schedule
+  document.getElementById("scheduleBody").innerHTML = state.schedule.map((s, i) => `<tr><td>${s.date}</td><td>${s.act}</td><td>${s.cat}</td><td>${s.event}</td><td><span class="pill">${s.status}</span></td><td class="edit-only" style="white-space:nowrap;"><button class="btn" onclick="openScheduleModal(${i})">Edit</button> <button class="btn danger" onclick="delSchedule(${i})">Del</button></td></tr>`).join("");
+
+  // Stats
+  document.getElementById("statsBody").innerHTML = state.stats.map((s, i) => `<tr><td><strong>${s.act}</strong></td><td>${s.debut}</td><td>${s.albums}</td><td>${s.sales}</td><td>${s.concerts}</td><td>${s.att}</td><td>${s.tier}</td><td class="edit-only" style="white-space:nowrap;"><button class="btn" onclick="openStatModal(${i})">Edit</button> <button class="btn danger" onclick="delStat(${i})">Del</button></td></tr>`).join("");
+
+  // Fan Clubs
+  document.getElementById("fanGrid").innerHTML = (state.fanClubs || []).map((f, i) => `<div class="card">${f.photo?`<img class="thumb" src="${f.photo}" alt="${f.name}" />`:''}<h3>${f.name}</h3>${f.hafacoMembers?`<p style="font-size:13px;"><strong>HAFACO Members / Fans:</strong> ${f.hafacoMembers}</p>`:`<p class="edit-only" style="font-size:12px;color:var(--muted);">HAFACO Members / Fans: belum diisi</p>`}<p style="color:var(--muted);font-size:13px;">${f.desc}</p><div style="display:flex;gap:6px;"><button class="btn edit-only" onclick="openFanModal(${i})">Edit & Photo</button><button class="btn danger edit-only" onclick="delFan(${i})">Del</button></div></div>`).join("");
+
+  // Careers
+  document.getElementById("careersGrid").innerHTML = (state.careers || []).map((c, i) => `<div class="card">${c.photo?`<img class="thumb" src="${c.photo}" alt="${c.role}" />`:''}<h3>${c.role}</h3><p style="color:var(--muted);font-size:13px;">${c.meta}</p><span class="pill">${c.status}</span><div style="display:flex;gap:6px;margin-top:8px;"><button class="btn edit-only" onclick="openCareerModal(${i})">Edit & Photo</button><button class="btn danger edit-only" onclick="delCareer(${i})">Del</button></div></div>`).join("");
+
+  // Contacts
+  document.getElementById("contactGrid").innerHTML = (state.contacts || []).map((ct, i) => `<div class="card">${ct.photo?`<img class="thumb" src="${ct.photo}" alt="${ct.title}" />`:''}<h3>${ct.title}</h3><p style="color:var(--muted);font-size:13px;">${ct.address}</p><div style="display:flex;gap:6px;"><button class="btn edit-only" onclick="openContactModal(${i})">Edit & Photo</button><button class="btn danger edit-only" onclick="delContact(${i})">Del</button></div></div>`).join("");
+
+  // Media
+  document.getElementById("mediaGrid").innerHTML = state.media.length
+    ? state.media.map((m, i) => {
+        let player = `<img class="thumb" src="${m.src}" alt="${(m.caption||'Media').replace(/"/g,'&quot;')}" />`;
+        if (m.type === "video") player = `<video class="thumb" src="${m.src}" controls preload="metadata"></video>`;
+        else if (m.type === "audio") player = `<div class="thumb" style="display:flex;align-items:center;padding:12px;"><audio src="${m.src}" controls style="width:100%;"></audio></div>`;
+        return `<div class="card">${player}<div>${escapeMultiline(m.caption||"Media")}</div><button class="btn edit-only" style="margin-top:8px;" onclick="delMedia(${i})">Delete</button></div>`;
+      }).join("")
+    : `<div class="card"><p style="color:var(--muted);">Belum ada media. Login Admin CMS lalu klik + Upload Photo (mendukung file lokal & URL).</p></div>`;
+
+  // Store & Cart
+  document.getElementById("storeGrid").innerHTML = state.store.map((item, i) => `<div class="card">${item.photo?`<img class="thumb" src="${item.photo}" alt="${item.title}" />`:''}<span class="pill">${item.stock}</span><h4 style="margin:8px 0 4px;">${item.title}</h4><p>$${item.price}</p><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn primary" onclick="addToCart('${item.id}')">Add to Cart</button><button class="btn edit-only" onclick="openStoreModal(${i})">Edit</button><button class="btn danger edit-only" onclick="delStoreItem(${i})">Del</button></div></div>`).join("");
+  renderCart();
+  renderAuditions();
+  renderMemberZones();
+  renderMemberAccountTab();
+}
+
+function artistCardHtml(a) {
+  const img = a.photo ? `<img class="thumb" src="${a.photo}" alt="${a.name}" />` : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--muted);">No Photo</div>`;
+  const isMusicGroup = (a.category || "").toLowerCase() === "music groups";
+  const viewAction = isMusicGroup ? `openGroupMembersTab('${a.id}')` : `openFullProfileTab('artist', '${a.id}')`;
+  const viewLabel = isMusicGroup ? "View Profile / Members" : "View Profile";
+  return `<div class="card">${img}<span class="pill ${a.status==='Active'?'active-pill':''}">${a.status}</span> ${a.tag?`<span class="pill">${a.tag}</span>`:''}<h3 style="margin:8px 0 2px;">${a.name}</h3><small style="color:var(--muted);">${a.category} · Debut ${a.debut}</small><p class="multiline-text" style="font-size:13px;color:var(--muted);">${escapeMultiline(a.bio)}</p><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn" onclick="${viewAction}">${viewLabel}</button><button class="btn fav-btn ${isFavArtist(a.id)?'active':''}" onclick="toggleFavoriteArtist('${a.id}')">${isFavArtist(a.id)?'★ Saved':'☆ Favorite'}</button><button class="btn edit-only" onclick="openArtistModal('${a.id}')">Edit</button><button class="btn danger edit-only" onclick="delArtist('${a.id}')">Del</button></div></div>`;
+}
+
+function renderArtistsGrid() {
+  const q = (document.getElementById("artistSearch").value || "").toLowerCase();
+  const cat = document.getElementById("artistCatFilter").value;
+  const alpha = document.getElementById("artistAlphaFilter").value;
+  const st = document.getElementById("artistStatusFilter").value;
+  const tag = document.getElementById("artistTagFilter").value;
+
+  const list = state.artists.filter(a => {
+    const hay = (a.name + " " + a.stage + " " + a.bio).toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (cat && a.category !== cat) return false;
+    if (st && a.status !== st) return false;
+    if (tag && a.tag !== tag) return false;
+    if (alpha) {
+      const ch = a.name[0].toUpperCase();
+      const [lo, hi] = alpha.split("-");
+      if (ch < lo || ch > hi) return false;
+    }
+    return true;
+  });
+  document.getElementById("artistsGrid").innerHTML = list.map(artistCardHtml).join("") || `<p>No artists match.</p>`;
+}
+
+function openModal(html) {
+  const box = document.getElementById("modalBox");
+  box.innerHTML = html;
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+}
+document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeModal(); };
+
+function openArtistDetail(id) {
+  const a = state.artists.find(x => x.id === id);
+  if (!a) return;
+  openModal(`<h3>${a.name} <span class="pill">${a.status}</span></h3><p style="color:var(--muted);">${a.category} · ${a.stage} · Debut ${a.debut}</p>${a.photo?`<img src="${a.photo}" style="max-width:100%;max-height:280px;border-radius:10px;margin-bottom:10px;" />`:''}<p>${a.bio}</p><button class="btn" onclick="closeModal()">Close</button>`);
+}
+
+function openArtistModal(id = null) {
+  if (!isAdmin) return;
+  const a = id ? state.artists.find(x => x.id === id) : { id: "art_" + Date.now(), name: "", stage: "", category: "Music Groups", status: "Active", tag: "New", debut: "2026", bio: "", photo: "" };
+  openModal(`
+    <h3>${id ? "Edit Artist" : "Add Artist"}</h3>
+    <div class="field"><label>Name</label><input id="fName" value="${a.name}" /></div>
+    <div class="field"><label>Stage / Fandom</label><input id="fStage" value="${a.stage}" /></div>
+    <div class="field"><label>Category</label><input id="fCat" value="${a.category}" /></div>
+    <div class="field"><label>Status</label><select id="fStatus"><option ${a.status==='Active'?'selected':''}>Active</option><option ${a.status==='Former'?'selected':''}>Former</option></select></div>
+    <div class="field"><label>Highlight Tag</label><select id="fTag"><option value="">None</option><option ${a.tag==='Featured'?'selected':''}>Featured</option><option ${a.tag==='New'?'selected':''}>New</option><option ${a.tag==='Artist of the Month'?'selected':''}>Artist of the Month</option></select></div>
+    <div class="field"><label>Debut Year</label><input id="fDebut" value="${a.debut}" /></div>
+    <div class="field"><label>Bio</label><textarea id="fBio" rows="3">${a.bio}</textarea></div>
+    <div class="field"><label>Photo (Upload / Drag-and-Drop)</label><input type="file" id="fPhotoFile" accept="image/*" /><div class="dropzone" id="fDrop">Drop image here</div><input id="fPhotoUrl" value="${a.photo||''}" placeholder="Or DataURL/URL" style="margin-top:6px;" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveArtistBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  const bindFile = async file => { if (file) document.getElementById("fPhotoUrl").value = await fileToDataUrl(file); };
+  document.getElementById("fPhotoFile").onchange = e => bindFile(e.target.files[0]);
+  const dz = document.getElementById("fDrop");
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); bindFile(e.dataTransfer.files[0]); };
+  document.getElementById("saveArtistBtn").onclick = () => {
+    const rec = {
+      id: a.id,
+      name: document.getElementById("fName").value.trim() || "Unnamed",
+      stage: document.getElementById("fStage").value.trim(),
+      category: document.getElementById("fCat").value.trim() || "Music Groups",
+      status: document.getElementById("fStatus").value,
+      tag: document.getElementById("fTag").value,
+      debut: document.getElementById("fDebut").value.trim(),
+      bio: document.getElementById("fBio").value.trim(),
+      photo: document.getElementById("fPhotoUrl").value.trim()
+    };
+    const idx = state.artists.findIndex(x => x.id === a.id);
+    if (idx >= 0) state.artists[idx] = rec; else state.artists.unshift(rec);
+    finishAdminEdit("Artist saved");
+  };
+}
+function delArtist(id) {
+  if (!isAdmin) return;
+  state.artists = state.artists.filter(x => x.id !== id);
+  saveState(); renderAll(); toast("Artist deleted");
+}
+
+// admin-gated
+function openHeroEditor() {
+  if (!isAdmin) return;
+  const slides = Array.isArray(state.heroSlides) ? state.heroSlides : [];
+  const slideRows = [0,1,2,3].map(i => {
+    const s = slides[i] || { src: "", type: "image", caption: "" };
+    return `<div class="card" style="margin-bottom:10px;padding:12px;">
+      <strong>Hero Slide ${i+1} (Foto / Video)</strong>
+      <div class="field" style="margin-top:6px;"><label>Tipe</label><select id="hsType_${i}"><option value="image" ${s.type!=='video'?'selected':''}>Image</option><option value="video" ${s.type==='video'?'selected':''}>Video</option></select></div>
+      <div class="field"><label>Upload File Lokal (Foto/Video)</label><input type="file" id="hsFile_${i}" accept="image/*,video/*" /></div>
+      <div class="field"><label>Atau URL Media (Foto/Video)</label><input id="hsUrl_${i}" value="${(s.src||'').replace(/"/g,'&quot;')}" placeholder="https://..." /></div>
+      <div class="field"><label>Caption</label><input id="hsCap_${i}" value="${(s.caption||'').replace(/"/g,'&quot;')}" placeholder="Caption slide" /></div>
+    </div>`;
+  }).join("");
+  openModal(`
+    <h3>Edit Logo & Hero Media (File Lokal / URL)</h3>
+    <div class="field"><label>Logo File Lokal</label><input type="file" id="logoFile" accept="image/*" /></div>
+    <div class="field"><label>Atau Logo URL</label><input id="logoUrl" value="${(state.agency.logo||'').replace(/"/g,'&quot;')}" placeholder="https://..." /></div>
+    <div class="field"><label>Accent Color</label><input type="color" id="accentPick" value="${getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c8a45d'}" /></div>
+    ${slideRows}
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveHeroBtn">Save</button><button class="btn" onclick="closeModal()">Close</button></div>
+  `);
+  for (let i=0;i<4;i++){
+    document.getElementById("hsFile_"+i).onchange = async ev => {
+      const f = ev.target.files[0]; if (!f) return;
+      document.getElementById("hsUrl_"+i).value = await fileToDataUrl(f);
+      if (f.type.startsWith("video/")) document.getElementById("hsType_"+i).value = "video";
+    };
+  }
+  document.getElementById("saveHeroBtn").onclick = async () => {
+    const lf = document.getElementById("logoFile").files[0];
+    if (lf) state.agency.logo = await fileToDataUrl(lf);
+    else state.agency.logo = document.getElementById("logoUrl").value.trim();
+    const nextSlides = [];
+    for (let i=0;i<4;i++){
+      const srcVal = document.getElementById("hsUrl_"+i).value.trim();
+      const typeVal = document.getElementById("hsType_"+i).value;
+      const capVal = document.getElementById("hsCap_"+i).value.trim();
+      if (srcVal || capVal) nextSlides.push({ src: srcVal, type: typeVal, caption: capVal });
+    }
+    state.heroSlides = nextSlides;
+    state.agency.heroBg = (nextSlides[0] && nextSlides[0].src) || "";
+    document.documentElement.style.setProperty("--accent", document.getElementById("accentPick").value);
+    finishAdminEdit("Brand & Hero Media tersimpan");
+  };
+}
+
+// admin-gated
+function toggleSec(key) {
+  if (!isAdmin) return;
+  const i = state.hiddenSections.indexOf(key);
+  if (i >= 0) state.hiddenSections.splice(i, 1); else state.hiddenSections.push(key);
+  saveState(); renderAll();
+}
+// admin-gated
+function addQuickNews() {
+  if (!isAdmin) return;
+  const title = prompt("Judul berita:"); if (!title) return;
+  const body = prompt("Isi singkat:") || "";
+  state.news.unshift({ title, cat: "Agency News", date: "2026-12-24", body });
+  saveState(); renderAll(); toast("Berita ditambahkan");
+}
+// admin-gated
+function delNews(i) { if (!isAdmin) return; state.news.splice(i,1); saveState(); renderAll(); }
+// admin-gated
+function addQuickSchedule() {
+  if (!isAdmin) return;
+  const act = prompt("Artis / Grup:") || "HAEUN";
+  const event = prompt("Nama event & venue:"); if (!event) return;
+  const date = prompt("Tanggal (YYYY-MM-DD):", "2027-03-01");
+  state.schedule.unshift({ date, act, cat: "Event", event, status: "Scheduled" });
+  saveState(); renderAll(); toast("Jadwal ditambahkan");
+}
+// admin-gated
+function addWork() {
+  if (!isAdmin) return;
+  const title = prompt("Judul proyek/karya:"); if (!title) return;
+  state.works.unshift({ title, type: "Production", year: "2026", desc: prompt("Deskripsi:") || "" });
+  saveState(); renderAll();
+}
+// admin-gated
+function delWork(i) { if (!isAdmin) return; state.works.splice(i,1); saveState(); renderAll(); }
+// admin-gated
+function addHistory() {
+  if (!isAdmin) return;
+  const year = prompt("Tahun:"); if (!year) return;
+  const text = prompt("Catatan sejarah:") || "";
+  state.history.push({ year, text }); saveState(); renderAll();
+}
+// admin-gated
+function delHistory(i) { if (!isAdmin) return; state.history.splice(i,1); saveState(); renderAll(); }
+function addExec() { openExecModal(null); }
+function openExecModal(idx = null) {
+  if (!isAdmin) return;
+  const e = idx !== null ? state.executives[idx] : { role: "", name: "", birthDate: "", birthPlace: "", education: "", workHistory: "", bio: "", photo: "" };
+  openModal(`
+    <h3>${idx !== null ? "Edit Executive" : "Add Executive"}</h3>
+    <div class="field"><label>Role / Jabatan</label><input id="exRole" value="${(e.role||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Name</label><input id="exName" value="${(e.name||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Date of Birth</label><input id="exDob" value="${(e.birthDate||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Place of Birth</label><input id="exPob" value="${(e.birthPlace||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Education History</label><textarea id="exEdu" rows="2">${e.education||''}</textarea></div>
+    <div class="field"><label>Work History</label><textarea id="exWork" rows="2">${e.workHistory||''}</textarea></div>
+    <div class="field"><label>Bio</label><textarea id="exBio" rows="3">${e.bio||''}</textarea></div>
+    <div class="field"><label>Photo (Upload / Drag-and-Drop)</label><input type="file" id="exPhotoFile" accept="image/*" /><div class="dropzone" id="exDrop">Drop photo here</div><input id="exPhotoVal" value="${e.photo||''}" placeholder="Or DataURL/URL" style="margin-top:6px;" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveExBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  const bind = async f => { if (f) document.getElementById("exPhotoVal").value = await fileToDataUrl(f); };
+  document.getElementById("exPhotoFile").onchange = ev => bind(ev.target.files[0]);
+  const dz = document.getElementById("exDrop");
+  dz.ondragover = ev => { ev.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = ev => { ev.preventDefault(); dz.classList.remove("drag"); bind(ev.dataTransfer.files[0]); };
+  document.getElementById("saveExBtn").onclick = () => {
+    const rec = { role: document.getElementById("exRole").value.trim() || "Executive", name: document.getElementById("exName").value.trim(), birthDate: document.getElementById("exDob").value.trim(), birthPlace: document.getElementById("exPob").value.trim(), education: document.getElementById("exEdu").value.trim(), workHistory: document.getElementById("exWork").value.trim(), bio: document.getElementById("exBio").value.trim(), photo: document.getElementById("exPhotoVal").value.trim() };
+    if (idx !== null) state.executives[idx] = rec; else state.executives.push(rec);
+    saveState(); renderAll(); closeModal();
+    if (idx !== null && document.getElementById("page-exec-profile").classList.contains("active")) openExecProfile(idx);
+    toast("Executive saved");
+  };
+}
+
+let currentGroupId = null;
+let currentProfileCtx = null; // { kind: 'artist'|'member', groupId?, id }
+let currentExecIdx = null;
+let activeProfileSection = "personal";
+
+function ensureGroupMembers(groupId) {
+  if (!state.groupMembers) state.groupMembers = {};
+  if (!Array.isArray(state.groupMembers[groupId])) state.groupMembers[groupId] = [];
+  return state.groupMembers[groupId];
+}
+
+function openGroupMembersTab(groupId) {
+  currentGroupId = groupId;
+  const grp = state.artists.find(a => a.id === groupId);
+  document.getElementById("gmTitle").textContent = (grp ? grp.name : "Group") + " — Members";
+  document.getElementById("gmSub").textContent = grp ? `${grp.category} · ${grp.stage || ""} · Debut ${grp.debut || ""}` : "";
+  const members = ensureGroupMembers(groupId);
+  document.getElementById("gmEditGroupBtn").onclick = () => openMemberEditor(groupId, null);
+  document.getElementById("groupMembersGrid").innerHTML = members.length
+    ? members.map((m, idx) => `
+      <div class="card">
+        ${m.photo ? `<img class="thumb" src="${m.photo}" alt="${m.stageName || m.fullName}" />` : `<div class="thumb" style="display:flex;align-items:center;justify-content:center;color:var(--muted);">No Photo</div>`}
+        <span class="pill">${m.role || "Member"}</span>
+        <h3 style="margin:8px 0 2px;">${m.stageName || m.fullName || "Member"}</h3>
+        <small style="color:var(--muted);">${m.fullName || ""}</small>
+        <p class="multiline-text" style="font-size:13px;color:var(--muted);">${escapeMultiline(m.bio || "")}</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn primary" onclick="openFullProfileTab('member', '${m.id}', '${groupId}')">View Profile</button>
+          <button class="btn edit-only" onclick="openMemberEditor('${groupId}', ${idx})">Edit</button>
+          <button class="btn danger edit-only" onclick="delMember('${groupId}', ${idx})">Del</button>
+        </div>
+      </div>`).join("")
+    : `<div class="card"><p style="color:var(--muted);">No members added yet. Unlock Admin CMS (PIN 2712) to add members.</p></div>`;
+  switchTab("group-members");
+}
+
+function delMember(groupId, idx) {
+  if (!isAdmin) return;
+  ensureGroupMembers(groupId).splice(idx, 1);
+  saveState(); openGroupMembersTab(groupId); toast("Member deleted");
+}
+
+function openMemberEditor(groupId, idx) {
+  if (!isAdmin) return;
+  const list = ensureGroupMembers(groupId);
+  const m = idx !== null && list[idx] ? list[idx] : { id: "mem_" + Date.now(), fullName: "", stageName: "", role: "Member", bio: "", photo: "", banner16x9: "" };
+  openFullProfileEditor(m, saved => {
+    if (idx !== null && list[idx]) list[idx] = saved; else list.push(saved);
+    saveState(); openGroupMembersTab(groupId); toast("Member profile saved");
+  });
+}
+
+function openFullProfileTab(kind, id, groupId = null) {
+  currentProfileCtx = { kind, id, groupId };
+  activeProfileSection = "personal";
+  const record = kind === "member"
+    ? ensureGroupMembers(groupId).find(x => x.id === id)
+    : state.artists.find(x => x.id === id);
+  if (!record) return;
+
+  const backBtn = document.getElementById("apBackBtn");
+  backBtn.onclick = () => kind === "member" ? openGroupMembersTab(groupId) : switchTab("artists");
+  document.getElementById("apEditFullBtn").onclick = () => {
+    if (!isAdmin) return;
+    openFullProfileEditor(record, saved => {
+      if (kind === "member") {
+        const list = ensureGroupMembers(groupId);
+        const i = list.findIndex(x => x.id === id);
+        if (i >= 0) list[i] = saved;
+      } else {
+        const i = state.artists.findIndex(x => x.id === id);
+        if (i >= 0) state.artists[i] = { ...state.artists[i], ...saved, name: saved.stageName || saved.fullName || state.artists[i].name };
+      }
+      saveState(); renderAll(); openFullProfileTab(kind, id, groupId); toast("Profile updated");
+    });
+  };
+  renderArtistProfileView(record);
+  switchTab("artist-profile");
+}
+
+function renderArtistProfileView(p) {
+  const bannerSrc = p.banner16x9 || p.photo || state.agency.logo;
+  const sections = [
+    ["personal", "Personal Information"],
+    ["professional", "Professional Profile"],
+    ["media", "Media Gallery"],
+    ["activities", "Career & Activities"],
+    ["additional", "Additional Sections"]
+  ];
+  const kv = (label, val) => `<div class="kv-box"><small>${label}</small><div class="kv-val">${escapeMultiline(val) || "—"}</div></div>`;
+  let bodyHtml = "";
+  if (activeProfileSection === "personal") {
+    bodyHtml = `<div class="profile-grid-kv">
+      ${kv("Full Name", p.fullName)}
+      ${kv("Stage Name", p.stageName || p.name)}
+      ${kv("Date of Birth", p.birthDate)}
+      ${kv("Place of Birth", p.birthPlace)}
+      ${kv("Nationality", p.nationality)}
+      ${kv("Height", p.height)}
+      ${kv("Blood Type", p.bloodType)}
+      ${kv("Languages", p.languages)}
+      ${kv("Position / Profession", p.role || p.category)}
+      ${kv("Debut Year", p.debutYear || p.debut)}
+      ${kv("Joined Agency", p.joinedAgency)}
+      ${kv("Instagram & Official Social Media", p.social)}
+    </div>`;
+  } else if (activeProfileSection === "professional") {
+    bodyHtml = `<div class="profile-grid-kv">
+      ${kv("Biography", p.bio)}
+      ${kv("Career Journey", p.careerHistory)}
+      ${kv("Filmography", p.filmography)}
+      ${kv("Discography", p.discography)}
+      ${kv("Television Shows", p.tvShows)}
+      ${kv("Modeling Experience", p.modeling)}
+      ${kv("Brand Endorsements", p.endorsements)}
+      ${kv("Awards", p.awards)}
+      ${kv("Special Skills", p.skills)}
+    </div>`;
+  } else if (activeProfileSection === "media") {
+    const slot = (lbl, src) => `<div class="card"><h4>${lbl}</h4>${src ? `<img class="thumb" src="${src}" alt="${lbl}" />` : `<p style="color:var(--muted);font-size:13px;">No photo uploaded.</p>`}</div>`;
+    bodyHtml = `<div class="grid">
+      ${slot("Official Profile Photos", p.officialPhotos || p.photo)}
+      ${slot("Concept Photos", p.conceptPhotos)}
+      ${slot("Behind the Scenes", p.btsPhotos)}
+      ${slot("Photoshoot", p.photoshootPhotos)}
+    </div>`;
+  } else if (activeProfileSection === "activities") {
+    bodyHtml = `<div class="profile-grid-kv">
+      ${kv("Activity Schedule", p.schedule)}
+      ${kv("Upcoming Projects", p.upcomingProjects)}
+      ${kv("Ongoing Projects", p.ongoingProjects)}
+      ${kv("Past Projects", p.pastProjects)}
+      ${kv("Official Announcements", p.announcements)}
+    </div>`;
+  } else {
+    bodyHtml = `<div class="profile-grid-kv">
+      ${kv("Official Social Media", p.officialSocial || p.social)}
+      ${kv("Fan Community", p.fanCommunity)}
+      ${kv("Merchandise", p.merchandise)}
+      ${kv("Official Fan Club", p.fanClub || p.stage)}
+      ${kv("Contact for Business Inquiries", p.businessContact)}
+    </div>`;
+  }
+
+  document.getElementById("artistProfileContent").innerHTML = `
+    <img class="banner-16-9" src="${bannerSrc}" alt="${(p.stageName || p.fullName || p.name || 'Banner').replace(/"/g,'&quot;')}" />
+    <div class="card">
+      <h2 style="margin:0 0 4px;">${p.stageName || p.fullName || p.name || "Profile"}</h2>
+      <p style="color:var(--muted);margin:0;">${p.fullName || ""} · ${p.role || p.category || ""}</p>
+      <div class="profile-subnav">
+        ${sections.map(([k, lbl]) => `<button class="btn ${activeProfileSection===k?'active':''}" onclick="setProfileSection('${k}')">${lbl}</button>`).join("")}
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
+}
+
+function setProfileSection(key) {
+  activeProfileSection = key;
+  if (!currentProfileCtx) return;
+  const record = currentProfileCtx.kind === "member"
+    ? ensureGroupMembers(currentProfileCtx.groupId).find(x => x.id === currentProfileCtx.id)
+    : state.artists.find(x => x.id === currentProfileCtx.id);
+  if (record) renderArtistProfileView(record);
+}
+
+function openFullProfileEditor(record, onSave) {
+  const fields = [
+    ["banner16x9","Banner Photo (16:9 URL/DataURL)"],["photo","Portrait Photo"],["fullName","Full Name"],["stageName","Stage Name"],
+    ["birthDate","Date of Birth"],["birthPlace","Place of Birth"],["nationality","Nationality"],["height","Height"],
+    ["bloodType","Blood Type"],["languages","Languages"],["role","Position / Profession"],["debutYear","Debut Year"],
+    ["joinedAgency","Joined Agency"],["social","Instagram & Official Social Media"],["bio","Biography"],["careerHistory","Career Journey"],
+    ["filmography","Filmography"],["discography","Discography"],["tvShows","Television Shows"],["modeling","Modeling Experience"],
+    ["endorsements","Brand Endorsements"],["awards","Awards"],["skills","Special Skills"],["officialPhotos","Official Profile Photos"],
+    ["conceptPhotos","Concept Photos"],["btsPhotos","Behind the Scenes"],["photoshootPhotos","Photoshoot"],
+    ["schedule","Activity Schedule"],["upcomingProjects","Upcoming Projects"],["ongoingProjects","Ongoing Projects"],
+    ["pastProjects","Past Projects"],["announcements","Official Announcements"],["officialSocial","Official Social Media"],
+    ["fanCommunity","Fan Community"],["merchandise","Merchandise"],["fanClub","Official Fan Club"],["businessContact","Contact for Business Inquiries"]
+  ];
+  openModal(`
+    <h3>Edit Full Profile (English)</h3>
+    <div class="field"><label>Upload 16:9 Banner File</label><input type="file" id="fpBannerFile" accept="image/*" /></div>
+    <div class="field"><label>Upload Portrait Photo File</label><input type="file" id="fpPhotoFile" accept="image/*" /></div>
+    ${fields.map(([k, lbl]) => {
+      const isLong = ["bio","careerHistory","filmography","discography","tvShows","modeling","endorsements","awards","skills","schedule","upcomingProjects","ongoingProjects","pastProjects","announcements","officialSocial","fanCommunity","merchandise","businessContact","languages"].includes(k);
+      const val = escapeMultiline(record[k] || "");
+      return isLong
+        ? `<div class="field"><label>${lbl}</label><textarea id="fp_${k}" rows="3">${val}</textarea></div>`
+        : `<div class="field"><label>${lbl}</label><input id="fp_${k}" value="${val}" /></div>`;
+    }).join("")}
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="fpSaveBtn">Save Profile</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  document.getElementById("fpBannerFile").onchange = async e => { if (e.target.files[0]) document.getElementById("fp_banner16x9").value = await fileToDataUrl(e.target.files[0]); };
+  document.getElementById("fpPhotoFile").onchange = async e => { if (e.target.files[0]) document.getElementById("fp_photo").value = await fileToDataUrl(e.target.files[0]); };
+  document.getElementById("fpSaveBtn").onclick = () => {
+    const out = { ...record };
+    fields.forEach(([k]) => { out[k] = document.getElementById("fp_" + k).value; });
+    onSave(out);
+    finishAdminEdit("Profile saved");
+  };
+}
+
+function openExecProfile(idx) {
+  currentExecIdx = idx;
+  const e = state.executives[idx];
+  if (!e) return;
+  document.getElementById("epEditBtn").onclick = () => {
+    if (!isAdmin) return;
+    openExecModal(idx);
+  };
+  document.getElementById("epDeleteBtn").onclick = () => {
+    if (!isAdmin) return;
+    if (!confirm("Hapus executive ini?")) return;
+    delExec(idx);
+    switchTab("about");
+  };
+  const kv = (label, val) => `<div class="kv-box"><small>${label}</small><div class="kv-val">${escapeMultiline(val) || "—"}</div></div>`;
+  document.getElementById("execProfileContent").innerHTML = `
+    <div class="card">
+      ${e.photo ? `<img class="banner-16-9" src="${e.photo}" alt="${e.name}" />` : ""}
+      <h2>${e.name || "Executive"}</h2>
+      <div class="profile-grid-kv">
+        ${kv("Name", e.name)}
+        ${kv("Position / Role", e.role)}
+        ${kv("Bio", e.bio)}
+        ${kv("Date of Birth", e.birthDate)}
+        ${kv("Place of Birth", e.birthPlace)}
+        ${kv("Education History", e.education)}
+        ${kv("Work History", e.workHistory)}
+      </div>
+    </div>
+  `;
+  switchTab("exec-profile");
+}
+
+// admin-gated
+function delExec(i) { if (!isAdmin) return; state.executives.splice(i,1); saveState(); renderAll(); toast("Executive deleted"); }
+
+// admin-gated
+function openAboutMediaEditor() {
+  if (!isAdmin) return;
+  openModal(`
+    <h3>Edit About Us Photo & Info</h3>
+    <div class="field"><label>About Photo (Upload / Drag-and-Drop)</label><input type="file" id="abPhotoFile" accept="image/*" /><div class="dropzone" id="abDrop">Drop photo here</div><input id="abPhotoVal" value="${state.agency.aboutPhoto||''}" style="margin-top:6px;" /></div>
+    <div class="field"><label>Founded / Founder / CEO Line</label><input id="abMeta" value="${(state.agency.metaLine||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>HQ / Philosophy Line</label><input id="abHq" value="${(state.agency.hqLine||'').replace(/"/g,'&quot;')}" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveAbBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  const bind = async f => { if (f) document.getElementById("abPhotoVal").value = await fileToDataUrl(f); };
+  document.getElementById("abPhotoFile").onchange = ev => bind(ev.target.files[0]);
+  const dz = document.getElementById("abDrop");
+  dz.ondragover = ev => { ev.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = ev => { ev.preventDefault(); dz.classList.remove("drag"); bind(ev.dataTransfer.files[0]); };
+  document.getElementById("saveAbBtn").onclick = () => {
+    state.agency.aboutPhoto = document.getElementById("abPhotoVal").value.trim();
+    state.agency.metaLine = document.getElementById("abMeta").value.trim();
+    state.agency.hqLine = document.getElementById("abHq").value.trim();
+    finishAdminEdit("About updated");
+  };
+}
+// admin-gated
+function addDivision() { if (!isAdmin) return; const d = prompt("Nama divisi/cabang:"); if (!d) return; state.divisions.push(d); saveState(); renderAll(); }
+// admin-gated
+function editDivision(i) { if (!isAdmin) return; const d = prompt("Edit divisi/cabang:", state.divisions[i]); if (d === null) return; state.divisions[i] = d; saveState(); renderAll(); }
+// admin-gated
+function delDivision(i) { if (!isAdmin) return; state.divisions.splice(i,1); saveState(); renderAll(); }
+// admin-gated
+function addAward() { if (!isAdmin) return; const act = prompt("Nama artis/grup:"); if (!act) return; const title = prompt("Penghargaan:") || ""; state.awards.push({ act, title }); saveState(); renderAll(); }
+// admin-gated
+function editAward(i) { if (!isAdmin) return; const a = state.awards[i]; const act = prompt("Artis/Grup:", a.act); if (act === null) return; const title = prompt("Penghargaan:", a.title); if (title === null) return; state.awards[i] = { act, title }; saveState(); renderAll(); }
+// admin-gated
+function delAward(i) { if (!isAdmin) return; state.awards.splice(i,1); saveState(); renderAll(); }
+
+function openStatModal(idx = null) {
+  if (!isAdmin) return;
+  const s = idx !== null ? state.stats[idx] : { act: "", debut: "2026", albums: "1", sales: "0", concerts: "0", att: "0", tier: "Active" };
+  openModal(`
+    <h3>${idx !== null ? "Edit Discography Stat" : "Add Discography Stat"}</h3>
+    <div class="field"><label>Act</label><input id="stAct" value="${s.act}" /></div>
+    <div class="field"><label>Debut</label><input id="stDebut" value="${s.debut}" /></div>
+    <div class="field"><label>Albums</label><input id="stAlbums" value="${s.albums}" /></div>
+    <div class="field"><label>Sales</label><input id="stSales" value="${s.sales}" /></div>
+    <div class="field"><label>Concerts</label><input id="stConcerts" value="${s.concerts}" /></div>
+    <div class="field"><label>Est. Attendance</label><input id="stAtt" value="${s.att}" /></div>
+    <div class="field"><label>Tier</label><input id="stTier" value="${s.tier}" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveStBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  document.getElementById("saveStBtn").onclick = () => {
+    const rec = { act: document.getElementById("stAct").value.trim() || "Act", debut: document.getElementById("stDebut").value.trim(), albums: document.getElementById("stAlbums").value.trim(), sales: document.getElementById("stSales").value.trim(), concerts: document.getElementById("stConcerts").value.trim(), att: document.getElementById("stAtt").value.trim(), tier: document.getElementById("stTier").value.trim() };
+    if (idx !== null) state.stats[idx] = rec; else state.stats.push(rec);
+    finishAdminEdit("Discography saved");
+  };
+}
+// admin-gated
+function delStat(i) { if (!isAdmin) return; state.stats.splice(i,1); saveState(); renderAll(); }
+
+function openCardPhotoModal(listKey, idx, fields) {
+  if (!isAdmin) return;
+  const item = idx !== null ? state[listKey][idx] : { photo: "" };
+  openModal(`
+    <h3>${idx !== null ? "Edit" : "Add"} ${listKey.toUpperCase()}</h3>
+    ${fields.map(f => `<div class="field"><label>${f.label}</label><input id="cf_${f.key}" value="${(item[f.key]||'').replace(/"/g,'&quot;')}" /></div>`).join("")}
+    <div class="field"><label>Photo (Upload / Drag-and-Drop)</label><input type="file" id="cfFile" accept="image/*" /><div class="dropzone" id="cfDrop">Drop photo here</div><input id="cfPhoto" value="${item.photo||''}" style="margin-top:6px;" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveCfBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  const bind = async f => { if (f) document.getElementById("cfPhoto").value = await fileToDataUrl(f); };
+  document.getElementById("cfFile").onchange = ev => bind(ev.target.files[0]);
+  const dz = document.getElementById("cfDrop");
+  dz.ondragover = ev => { ev.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = ev => { ev.preventDefault(); dz.classList.remove("drag"); bind(ev.dataTransfer.files[0]); };
+  document.getElementById("saveCfBtn").onclick = () => {
+    const rec = { id: item.id || (listKey + "_" + Date.now()), photo: document.getElementById("cfPhoto").value.trim() };
+    fields.forEach(f => { rec[f.key] = document.getElementById("cf_" + f.key).value.trim(); });
+    if (idx !== null) state[listKey][idx] = rec; else state[listKey].push(rec);
+    finishAdminEdit("Saved");
+  };
+}
+function openFanModal(idx = null) { openCardPhotoModal("fanClubs", idx, [{key:"name",label:"Fan Club Name"},{key:"hafacoMembers",label:"HAFACO Members / Fans Count"},{key:"desc",label:"Description"}]); }
+// admin-gated
+function delFan(i) { if (!isAdmin) return; state.fanClubs.splice(i,1); saveState(); renderAll(); }
+function openCareerModal(idx = null) { openCardPhotoModal("careers", idx, [{key:"role",label:"Position"},{key:"meta",label:"Location & Type"},{key:"status",label:"Status"}]); }
+// admin-gated
+function delCareer(i) { if (!isAdmin) return; state.careers.splice(i,1); saveState(); renderAll(); }
+function openContactModal(idx = null) { openCardPhotoModal("contacts", idx, [{key:"title",label:"Office Title"},{key:"address",label:"Address"}]); }
+// admin-gated
+function delContact(i) { if (!isAdmin) return; state.contacts.splice(i,1); saveState(); renderAll(); }
+function addGroup() { openGroupModal(null); }
+function openGroupModal(idx = null) {
+  if (!isAdmin) return;
+  const g = idx !== null ? state.groups[idx] : { id: "g_" + Date.now(), name: "", division: "Music Division", fandom: "", debut: "2026", status: "Active", members: "", photo: "" };
+  const divOpts = ["Music Division","Actor Division","Model Division","Global Artist Division","Production Label","Independent Label", ...(state.groupLabels||[]).map(x=>x.name)];
+  const uniqueOpts = [...new Set(divOpts)];
+  openModal(`
+    <h3>${idx !== null ? "Edit Group" : "Add Group"}</h3>
+    <div class="field"><label>Group Name</label><input id="gpName" value="${(g.name||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Division / Label</label><input list="gpDivList" id="gpDiv" value="${(g.division||'').replace(/"/g,'&quot;')}" /><datalist id="gpDivList">${uniqueOpts.map(o=>`<option value="${o.replace(/"/g,'&quot;')}">`).join("")}</datalist></div>
+    <div class="field"><label>Fandom</label><input id="gpFandom" value="${(g.fandom||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Debut Year</label><input id="gpDebut" value="${(g.debut||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Status</label><select id="gpStatus"><option ${g.status==='Active'?'selected':''}>Active</option><option ${g.status==='Former'?'selected':''}>Former</option></select></div>
+    <div class="field"><label>Members</label><textarea id="gpMembers" rows="2">${g.members||''}</textarea></div>
+    <div class="field"><label>Photo (Upload / Drag-and-Drop)</label><input type="file" id="gpFile" accept="image/*" /><div class="dropzone" id="gpDrop">Drop photo here</div><input id="gpPhoto" value="${g.photo||''}" style="margin-top:6px;" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveGpBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  const bind = async f => { if (f) document.getElementById("gpPhoto").value = await fileToDataUrl(f); };
+  document.getElementById("gpFile").onchange = ev => bind(ev.target.files[0]);
+  const dz = document.getElementById("gpDrop");
+  dz.ondragover = ev => { ev.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = ev => { ev.preventDefault(); dz.classList.remove("drag"); bind(ev.dataTransfer.files[0]); };
+  document.getElementById("saveGpBtn").onclick = () => {
+    const rec = { id: g.id || ("g_" + Date.now()), name: document.getElementById("gpName").value.trim() || "Group", division: document.getElementById("gpDiv").value.trim(), fandom: document.getElementById("gpFandom").value.trim(), debut: document.getElementById("gpDebut").value.trim(), status: document.getElementById("gpStatus").value, members: document.getElementById("gpMembers").value.trim(), photo: document.getElementById("gpPhoto").value.trim() };
+    if (idx !== null) state.groups[idx] = rec; else state.groups.push(rec);
+    finishAdminEdit("Group saved");
+  };
+}
+// admin-gated
+function delGroup(i) { if (!isAdmin) return; state.groups.splice(i,1); saveState(); renderAll(); toast("Group deleted"); }
+
+function openDivisionLabelModal(idx = null) {
+  if (!isAdmin) return;
+  const gl = idx !== null ? state.groupLabels[idx] : { id: "gl_" + Date.now(), name: "", type: "Division", desc: "", photo: "" };
+  openModal(`
+    <h3>${idx !== null ? "Edit Division / Label" : "Add Division / Label"}</h3>
+    <div class="field"><label>Name</label><input id="glName" value="${(gl.name||'').replace(/"/g,'&quot;')}" placeholder="Music Division / Production Label..." /></div>
+    <div class="field"><label>Type</label><select id="glType"><option ${gl.type==='Division'?'selected':''}>Division</option><option ${gl.type==='Label'?'selected':''}>Label</option></select></div>
+    <div class="field"><label>Description</label><textarea id="glDesc" rows="3">${gl.desc||''}</textarea></div>
+    <div class="field"><label>Photo (Upload / Drag-and-Drop)</label><input type="file" id="glFile" accept="image/*" /><div class="dropzone" id="glDrop">Drop photo here</div><input id="glPhoto" value="${gl.photo||''}" style="margin-top:6px;" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveGlBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  const bind = async f => { if (f) document.getElementById("glPhoto").value = await fileToDataUrl(f); };
+  document.getElementById("glFile").onchange = ev => bind(ev.target.files[0]);
+  const dz = document.getElementById("glDrop");
+  dz.ondragover = ev => { ev.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = ev => { ev.preventDefault(); dz.classList.remove("drag"); bind(ev.dataTransfer.files[0]); };
+  document.getElementById("saveGlBtn").onclick = () => {
+    const rec = { id: gl.id || ("gl_" + Date.now()), name: document.getElementById("glName").value.trim() || "Division", type: document.getElementById("glType").value, desc: document.getElementById("glDesc").value.trim(), photo: document.getElementById("glPhoto").value.trim() };
+    if (idx !== null) state.groupLabels[idx] = rec; else state.groupLabels.push(rec);
+    finishAdminEdit("Division/Label saved");
+  };
+}
+// admin-gated
+function delDivisionLabel(i) { if (!isAdmin) return; state.groupLabels.splice(i,1); saveState(); renderAll(); toast("Deleted"); }
+
+function openTrainingActivityModal(idx = null) {
+  if (!isAdmin) return;
+  const ta = idx !== null ? state.trainingActivities[idx] : { id: "ta_" + Date.now(), name: "", schedule: "", desc: "" };
+  openModal(`
+    <h3>${idx !== null ? "Edit Training Activity" : "Add Training Activity"}</h3>
+    <div class="field"><label>Activity Name</label><input id="taName" value="${(ta.name||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Schedule / Frequency</label><input id="taSched" value="${(ta.schedule||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Description</label><textarea id="taDesc" rows="3">${ta.desc||''}</textarea></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveTaBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  document.getElementById("saveTaBtn").onclick = () => {
+    const rec = { id: ta.id || ("ta_" + Date.now()), name: document.getElementById("taName").value.trim() || "Activity", schedule: document.getElementById("taSched").value.trim(), desc: document.getElementById("taDesc").value.trim() };
+    if (idx !== null) state.trainingActivities[idx] = rec; else state.trainingActivities.push(rec);
+    finishAdminEdit("Activity saved");
+  };
+}
+// admin-gated
+function delTrainingActivity(i) { if (!isAdmin) return; state.trainingActivities.splice(i,1); saveState(); renderAll(); toast("Deleted"); }
+
+function openTraineeModal(idx = null) {
+  if (!isAdmin) return;
+  const t = idx !== null ? state.trainees[idx] : { name: "", focus: "", note: "" };
+  openModal(`
+    <h3>${idx !== null ? "Edit Trainee" : "Add Trainee"}</h3>
+    <div class="field"><label>Name / Code</label><input id="trName" value="${(t.name||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Focus</label><input id="trFocus" value="${(t.focus||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Evaluation / Note</label><input id="trNote" value="${(t.note||'').replace(/"/g,'&quot;')}" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveTrBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  document.getElementById("saveTrBtn").onclick = () => {
+    const rec = { name: document.getElementById("trName").value.trim() || "Trainee", focus: document.getElementById("trFocus").value.trim(), note: document.getElementById("trNote").value.trim() };
+    if (idx !== null) state.trainees[idx] = rec; else state.trainees.push(rec);
+    finishAdminEdit("Trainee saved");
+  };
+}
+// admin-gated
+function delTrainee(i) { if (!isAdmin) return; state.trainees.splice(i,1); saveState(); renderAll(); toast("Deleted"); }
+
+function openScheduleModal(idx = null) {
+  if (!isAdmin) return;
+  const s = idx !== null ? state.schedule[idx] : { date: "2027-03-01", act: "HAEUN", cat: "Event", event: "", status: "Scheduled" };
+  openModal(`
+    <h3>${idx !== null ? "Edit Schedule" : "Add Schedule"}</h3>
+    <div class="field"><label>Date</label><input id="scDate" value="${(s.date||'').replace(/"/g,'&quot;')}" placeholder="YYYY-MM-DD" /></div>
+    <div class="field"><label>Artist / Group</label><input id="scAct" value="${(s.act||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Category</label><input id="scCat" value="${(s.cat||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Event & Venue</label><input id="scEvent" value="${(s.event||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Status</label><input id="scStatus" value="${(s.status||'').replace(/"/g,'&quot;')}" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveScBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  document.getElementById("saveScBtn").onclick = () => {
+    const rec = { date: document.getElementById("scDate").value.trim(), act: document.getElementById("scAct").value.trim(), cat: document.getElementById("scCat").value.trim(), event: document.getElementById("scEvent").value.trim(), status: document.getElementById("scStatus").value.trim() };
+    if (idx !== null) state.schedule[idx] = rec; else state.schedule.unshift(rec);
+    finishAdminEdit("Schedule saved");
+  };
+}
+// admin-gated
+function delSchedule(i) { if (!isAdmin) return; state.schedule.splice(i,1); saveState(); renderAll(); toast("Schedule deleted"); }
+
+// admin-gated
+function addStoreItem() { openStoreModal(null); }
+function openStoreModal(idx = null) {
+  if (!isAdmin) return;
+  const item = idx !== null ? state.store[idx] : { id: "m_" + Date.now(), title: "", price: 30, stock: "In Stock", photo: "" };
+  openModal(`
+    <h3>${idx !== null ? "Edit Merchandise" : "Add Merchandise"}</h3>
+    <div class="field"><label>Title</label><input id="stTitle" value="${(item.title||'').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Price (USD)</label><input type="number" id="stPrice" value="${item.price ?? 30}" /></div>
+    <div class="field"><label>Stock Status</label><input id="stStock" value="${(item.stock||'In Stock').replace(/"/g,'&quot;')}" /></div>
+    <div class="field"><label>Photo (Upload / Drag-and-Drop)</label><input type="file" id="stFile" accept="image/*" /><div class="dropzone" id="stDrop">Drop photo here</div><input id="stPhoto" value="${item.photo||''}" style="margin-top:6px;" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveStItemBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  const bind = async f => { if (f) document.getElementById("stPhoto").value = await fileToDataUrl(f); };
+  document.getElementById("stFile").onchange = ev => bind(ev.target.files[0]);
+  const dz = document.getElementById("stDrop");
+  dz.ondragover = ev => { ev.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = ev => { ev.preventDefault(); dz.classList.remove("drag"); bind(ev.dataTransfer.files[0]); };
+  document.getElementById("saveStItemBtn").onclick = () => {
+    const rec = { id: item.id || ("m_" + Date.now()), title: document.getElementById("stTitle").value.trim() || "Merch", price: Number(document.getElementById("stPrice").value) || 0, stock: document.getElementById("stStock").value.trim() || "In Stock", photo: document.getElementById("stPhoto").value.trim() };
+    if (idx !== null) state.store[idx] = rec; else state.store.push(rec);
+    finishAdminEdit("Merchandise saved");
+  };
+}
+// admin-gated
+function delStoreItem(i) { if (!isAdmin) return; state.store.splice(i,1); saveState(); renderAll(); toast("Merchandise deleted"); }
+function clearCart() { state.cart = []; saveState(); renderCart(); toast("Cart cleared"); }
+function addMediaItem() {
+  if (!isAdmin) return;
+  openModal(`
+    <h3>Upload / Tambah Media (File Lokal atau URL)</h3>
+    <div class="field"><label>Tipe Media</label><select id="mdType"><option value="image">Image</option><option value="video">Video</option><option value="audio">Audio</option></select></div>
+    <div class="field"><label>File Lokal</label><input type="file" id="mdFile" accept="image/*,video/*,audio/*" /></div>
+    <div class="field"><label>Atau URL Media</label><input id="mdUrl" placeholder="https://..." /></div>
+    <div class="field"><label>Caption</label><input id="mdCap" placeholder="Judul / caption media" /></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="saveMdBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  document.getElementById("mdFile").onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    document.getElementById("mdUrl").value = await fileToDataUrl(f);
+    if (f.type.startsWith("video/")) document.getElementById("mdType").value = "video";
+    else if (f.type.startsWith("audio/")) document.getElementById("mdType").value = "audio";
+    if (!document.getElementById("mdCap").value) document.getElementById("mdCap").value = f.name;
+  };
+  document.getElementById("saveMdBtn").onclick = () => {
+    const src = document.getElementById("mdUrl").value.trim();
+    if (!src) return toast("Masukkan file atau URL media");
+    const type = document.getElementById("mdType").value;
+    const caption = document.getElementById("mdCap").value.trim() || "Media";
+    state.media.unshift({ src, type, caption });
+    finishAdminEdit("Media tersimpan");
+  };
+}
+// admin-gated
+function delMedia(i) { if (!isAdmin) return; state.media.splice(i,1); saveState(); renderAll(); }
+// admin-gated
+function addStoreItem() {
+  if (!isAdmin) return;
+  const title = prompt("Nama merchandise:"); if (!title) return;
+  const price = Number(prompt("Harga (USD):", "30")) || 30;
+  state.store.push({ id: "m_" + Date.now(), title, price, stock: "In Stock" });
+  saveState(); renderAll();
+}
+function addToCart(id) {
+  const item = state.store.find(x => x.id === id);
+  if (!item) return;
+  state.cart.push(item); saveState(); renderCart(); toast("Added to cart");
+}
+function renderCart() {
+  document.getElementById("cartCount").textContent = state.cart.length;
+  const sum = state.cart.reduce((a, b) => a + Number(b.price || 0), 0);
+  document.getElementById("cartItems").innerHTML = state.cart.length
+    ? state.cart.map(c => `<div>• ${c.title} — $${c.price}</div>`).join("") + `<p><strong>Total: $${sum}</strong></p>`
+    : `<small style="color:var(--muted);">Cart empty</small>`;
+}
+
+// Inline text editing in CMS mode
+document.addEventListener("click", e => {
+  if (!isAdmin) return;
+  const el = e.target.closest("[data-editable]");
+  if (!el) return;
+  const path = el.dataset.editable.split(".");
+  let ref = state;
+  for (let i = 0; i < path.length - 1; i++) ref = ref[path[i]];
+  const key = path[path.length - 1];
+  const current = typeof ref[key] === "string" ? ref[key] : el.textContent;
+  openModal(`
+    <h3>Edit Teks (Enter = baris baru)</h3>
+    <div class="field"><textarea id="inlineEditArea" rows="6">${escapeMultiline(current)}</textarea></div>
+    <div style="display:flex;gap:8px;"><button class="btn primary" id="inlineSaveBtn">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>
+  `);
+  document.getElementById("inlineSaveBtn").onclick = () => {
+    ref[key] = document.getElementById("inlineEditArea").value;
+    finishAdminEdit("Teks disimpan");
+  };
+});
+
+// Auth System: Admin (dhyka / 2712) & Member (username >=1, password >=4)
+let currentUser = null; // { role: 'admin' | 'member', username: string }
+
+function isMemberLoggedIn() {
+  return Boolean(currentUser && currentUser.role === "member");
+}
+function isAnyLoggedIn() {
+  return Boolean(currentUser);
+}
+function getMemberKey() {
+  return currentUser ? currentUser.username.toLowerCase() : "";
+}
+function isFavArtist(id) {
+  if (!isMemberLoggedIn()) return false;
+  const list = (state.memberFavorites && state.memberFavorites[getMemberKey()]) || [];
+  return list.includes(id);
+}
+function toggleFavoriteArtist(id) {
+  if (!isMemberLoggedIn()) {
+    toast("Login sebagai Member untuk menyimpan artis favorit");
+    return openLoginModal();
+  }
+  if (!state.memberFavorites) state.memberFavorites = {};
+  const k = getMemberKey();
+  const list = state.memberFavorites[k] || [];
+  const idx = list.indexOf(id);
+  if (idx >= 0) { list.splice(idx, 1); toast("Dihapus dari favorit"); }
+  else { list.push(id); toast("Disimpan ke artis favorit"); }
+  state.memberFavorites[k] = list;
+  saveState();
+  renderAll();
+}
+function toggleMemberEventRsvp(evId) {
+  if (!isMemberLoggedIn()) {
+    toast("Login sebagai Member untuk mengikuti event khusus");
+    return openLoginModal();
+  }
+  if (!state.memberEventRsvps) state.memberEventRsvps = {};
+  const k = getMemberKey();
+  const list = state.memberEventRsvps[k] || [];
+  const idx = list.indexOf(evId);
+  if (idx >= 0) { list.splice(idx, 1); toast("RSVP dibatalkan"); }
+  else { list.push(evId); toast("Berhasil terdaftar di event member"); }
+  state.memberEventRsvps[k] = list;
+  saveState();
+  renderMemberZones();
+}
+function renderMemberZones() {
+  const exEl = document.getElementById("homeExclusiveContent");
+  const evEl = document.getElementById("homeMemberEvents");
+  if (!exEl || !evEl) return;
+  const canSee = isMemberLoggedIn() || isAdmin;
+  if (!canSee) {
+    const gate = `<div class="member-locked-box">Konten khusus Member. Silakan <strong>Log in</strong> sebagai Member untuk mengakses.<br><button class="btn primary" style="margin-top:10px;" onclick="openLoginModal()">Log in</button></div>`;
+    exEl.innerHTML = gate;
+    evEl.innerHTML = gate;
+    return;
+  }
+  exEl.innerHTML = (state.exclusiveContent || []).map(x => `<div style="margin-bottom:10px;"><strong>${x.title}</strong> <span class="pill">${x.tag}</span><br><small style="color:var(--muted);">${escapeMultiline(x.desc)}</small></div>`).join("");
+  const rsvps = isMemberLoggedIn() ? ((state.memberEventRsvps && state.memberEventRsvps[getMemberKey()]) || []) : [];
+  evEl.innerHTML = (state.memberEvents || []).map(ev => {
+    const joined = rsvps.includes(ev.id);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><div><strong>${ev.title}</strong><br><small style="color:var(--muted);">${ev.date} · ${ev.slot}</small></div>${isMemberLoggedIn()?`<button class="btn ${joined?'primary':''}" onclick="toggleMemberEventRsvp('${ev.id}')">${joined?'Terdaftar ✓':'Ikuti Event'}</button>`:''}</div>`;
+  }).join("");
+}
+function renderMemberAccountTab() {
+  const box = document.getElementById("memberAccountContent");
+  if (!box) return;
+  if (!isMemberLoggedIn()) {
+    box.innerHTML = `<div class="member-locked-box">Silakan login untuk mengakses profil akun.</div>`;
+    return;
+  }
+  const k = getMemberKey();
+  const prof = getMemberProfile(currentUser.username);
+  const favIds = (state.memberFavorites && state.memberFavorites[k]) || [];
+  const rsvpIds = (state.memberEventRsvps && state.memberEventRsvps[k]) || [];
+  const favNames = favIds.map(id => (state.artists.find(a => a.id === id)?.name || id));
+  const rsvpTitles = rsvpIds.map(id => (state.memberEvents.find(e => e.id === id)?.title || id));
+  box.innerHTML = `<div class="grid-2">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+        ${prof.photo ? `<img src="${prof.photo}" alt="${escapeMultiline(currentUser.username)}" style="width:68px;height:68px;border-radius:999px;object-fit:cover;border:1px solid var(--border);" />` : `<div style="width:68px;height:68px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;">${escapeMultiline(currentUser.username.slice(0,2).toUpperCase())}</div>`}
+        <div>
+          <h3 style="margin:0;">${escapeMultiline(currentUser.username)}</h3>
+          <small style="color:var(--muted);">Account Settings</small>
+        </div>
+      </div>
+      <div class="field"><label>Username</label><input id="accUsername" value="${escapeMultiline(prof.username || currentUser.username)}" /></div>
+      <div class="field"><label>Password (min. 4 karakter)</label><input type="password" id="accPassword" value="${escapeMultiline(prof.password || "")}" placeholder="Password baru" /></div>
+      <div class="field">
+        <label>Foto Profil</label>
+        <input type="file" id="accPhotoFile" accept="image/*" />
+        <div class="dropzone" id="accPhotoDrop">Drop foto profil di sini</div>
+        <input id="accPhotoUrl" value="${escapeMultiline(prof.photo || "")}" placeholder="Atau URL / DataURL foto" style="margin-top:6px;" />
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primary" id="saveAccountBtn">Simpan Profil</button>
+        <button class="btn" id="clearAccountPhotoBtn">Hapus Foto</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;">Ringkasan Akun</h3>
+      <div class="profile-grid-kv">
+        <div class="kv-box"><small>Username</small><div class="kv-val">${escapeMultiline(currentUser.username)}</div></div>
+        <div class="kv-box"><small>Artis Favorit</small><div class="kv-val">${favNames.length ? escapeMultiline(favNames.join(", ")) : "Belum ada"}</div></div>
+        <div class="kv-box"><small>Event Member Diikuti</small><div class="kv-val">${rsvpTitles.length ? escapeMultiline(rsvpTitles.join(", ")) : "Belum ada"}</div></div>
+      </div>
+    </div>
+  </div>`;
+
+  const bindPhoto = async file => {
+    if (!file) return;
+    document.getElementById("accPhotoUrl").value = await fileToDataUrl(file);
+  };
+  document.getElementById("accPhotoFile").onchange = e => bindPhoto(e.target.files[0]);
+  const dz = document.getElementById("accPhotoDrop");
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); bindPhoto(e.dataTransfer.files[0]); };
+  document.getElementById("clearAccountPhotoBtn").onclick = () => {
+    document.getElementById("accPhotoUrl").value = "";
+  };
+  document.getElementById("saveAccountBtn").onclick = () => {
+    const newUser = (document.getElementById("accUsername").value || "").trim();
+    const newPass = (document.getElementById("accPassword").value || "").trim();
+    const newPhoto = (document.getElementById("accPhotoUrl").value || "").trim();
+    if (newUser.length < 1) return toast("Username minimal 1 karakter");
+    if (newPass.length < 4) return toast("Password minimal 4 karakter");
+    if (newUser.toLowerCase() === "dhyka") return toast("Username tidak tersedia");
+
+    const oldKey = getMemberKey();
+    const newKey = newUser.toLowerCase();
+    if (oldKey !== newKey) {
+      if (state.memberFavorites && state.memberFavorites[oldKey]) {
+        state.memberFavorites[newKey] = state.memberFavorites[oldKey];
+        delete state.memberFavorites[oldKey];
+      }
+      if (state.memberEventRsvps && state.memberEventRsvps[oldKey]) {
+        state.memberEventRsvps[newKey] = state.memberEventRsvps[oldKey];
+        delete state.memberEventRsvps[oldKey];
+      }
+      if (state.memberAccounts && state.memberAccounts[oldKey]) {
+        delete state.memberAccounts[oldKey];
+      }
+    }
+    state.memberAccounts[newKey] = { username: newUser, password: newPass, photo: newPhoto };
+    currentUser = { role: "member", username: newUser };
+    saveState();
+    syncAuthButton();
+    renderMemberAccountTab();
+    toast("Profil tersimpan");
+  };
+}
+function getMemberProfile(username) {
+  if (!username) return { username: "", password: "", photo: "" };
+  const key = username.toLowerCase();
+  if (!state.memberAccounts) state.memberAccounts = {};
+  if (!state.memberAccounts[key]) {
+    state.memberAccounts[key] = { username, password: "", photo: "" };
+  }
+  return state.memberAccounts[key];
+}
+
+function getCurrentUserPhoto() {
+  if (!currentUser) return "";
+  if (currentUser.role === "admin") return state.agency.logo || "";
+  const prof = getMemberProfile(currentUser.username);
+  return prof.photo || "";
+}
+
+function syncAuthButton() {
+  const btn = document.getElementById("authBtn");
+  if (!btn) return;
+  if (!currentUser) {
+    btn.innerHTML = "Log in";
+    return;
+  }
+  const photo = getCurrentUserPhoto();
+  const avatarHtml = photo
+    ? `<img src="${photo}" alt="${escapeMultiline(currentUser.username)}" style="width:20px;height:20px;border-radius:999px;object-fit:cover;border:1px solid rgba(0,0,0,0.2);" />`
+    : "";
+  btn.innerHTML = `${avatarHtml}<span>${escapeMultiline(currentUser.username)}</span>`;
+}
+function setAdminMode(on) {
+  isAdmin = Boolean(on);
+  document.body.classList.toggle("cms-mode", isAdmin);
+  document.getElementById("cmsBar").classList.toggle("active", isAdmin);
+  syncAuthButton();
+  renderMemberZones();
+  renderAll();
+}
+function openLoginModal() {
+  openModal(`
+    <h3>Log in</h3>
+    <div class="field"><label>Username</label><input id="loginUser" placeholder="Username (min. 1 karakter)" autocomplete="username" /></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Password (min. 4 karakter)" autocomplete="current-password" /></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn primary" id="submitLoginBtn">Log in</button>
+      <button class="btn" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+  document.getElementById("submitLoginBtn").onclick = () => {
+    const u = (document.getElementById("loginUser").value || "").trim();
+    const p = (document.getElementById("loginPass").value || "").trim();
+    if (u.length < 1) return toast("Username minimal 1 huruf/angka");
+    if (p.length < 4) return toast("Password minimal 4 karakter");
+    if (u.toLowerCase() === "dhyka" && p === ADMIN_PIN) {
+      currentUser = { role: "admin", username: "dhyka" };
+      closeModal();
+      setAdminMode(true);
+      toast("Welcome, dhyka");
+      return;
+    }
+    currentUser = { role: "member", username: u };
+    closeModal();
+    setAdminMode(false);
+    toast("Welcome, " + u);
+  };
+}
+document.getElementById("authBtn").onclick = () => {
+  if (!currentUser) return openLoginModal();
+  if (currentUser.role === "member") {
+    openModal(`
+      <h3>${escapeMultiline(currentUser.username)}</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn primary" onclick="closeModal();renderMemberAccountTab();switchTab('member-account');">Buka Profil Akun</button>
+        <button class="btn danger" id="doLogoutBtn">Log out</button>
+        <button class="btn" onclick="closeModal()">Close</button>
+      </div>
+    `);
+    document.getElementById("doLogoutBtn").onclick = () => {
+      currentUser = null;
+      closeModal();
+      setAdminMode(false);
+      switchTab("home");
+      toast("Logged out");
+    };
+    return;
+  }
+  openModal(`
+    <h3>${escapeMultiline(currentUser.username)}</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModal();setAdminMode(true);">Buka CMS Bar</button>
+      <button class="btn danger" id="doAdminLogoutBtn">Log out</button>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+  `);
+  document.getElementById("doAdminLogoutBtn").onclick = () => {
+    currentUser = null;
+    closeModal();
+    setAdminMode(false);
+    toast("Admin logged out");
+  };
+}
+document.getElementById("logoutAccountBtn").onclick = () => {
+  saveState();
+  currentUser = null;
+  setAdminMode(false);
+  switchTab("home");
+  toast("Tersimpan & Logged out");
+};
+window.addEventListener("beforeunload", () => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+});
+document.getElementById("cmsSaveBtn").onclick = () => {
+  saveState();
+  toast("Semua perubahan tersimpan otomatis di browser");
+};
+document.getElementById("editBrandBtn").onclick = openHeroEditor;
+
+document.getElementById("exitEditViewBtn").onclick = () => {
+  closeModal();
+  renderAll();
+  toast("Menampilkan halaman website");
+};
+document.getElementById("lockCmsBtn").onclick = () => {
+  currentUser = null;
+  setAdminMode(false);
+  toast("Locked");
+};
+
+document.getElementById("addArtistBtn").onclick = () => openArtistModal();
+document.getElementById("addNewsBtn").onclick = addQuickNews;
+document.getElementById("addScheduleBtn").onclick = addQuickSchedule;
+document.getElementById("addStoreBtn").onclick = addStoreItem;
+
+document.getElementById("exportJsonBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "haeun-cms-data.json"; a.click();
+};
+document.getElementById("importJsonInput").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  state = { ...structuredClone(DEFAULT_DATA), ...JSON.parse(await f.text()) };
+  saveState(); renderAll(); toast("JSON imported");
+};
+document.getElementById("downloadHtmlBtn").onclick = () => {
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelector("body").classList.remove("cms-mode");
+  const script = document.createElement("script");
+  script.textContent = `localStorage.setItem(${JSON.stringify(STORAGE_KEY)}, ${JSON.stringify(JSON.stringify(state))});`;
+  clone.querySelector("body").appendChild(script);
+  const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "haeun-entertainment-snapshot.html"; a.click();
+};
+document.getElementById("resetDefaultBtn").onclick = () => {
+  if (!confirm("Reset semua data ke bawaan HAEUN ENT 2027?")) return;
+  state = structuredClone(DEFAULT_DATA); saveState(); renderAll(); toast("Reset complete");
+};
+
+// Forms & Search
+document.getElementById("auditionForm").onsubmit = e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const code = "HAEUN-AUD-" + Math.floor(100000 + Math.random() * 900000);
+  state.auditions.unshift({ code, name: fd.get("name"), cat: fd.get("cat"), status: "Under Review" });
+  saveState(); renderAuditions(); e.target.reset();
+  alert("Submitted! Tracking code: " + code);
+};
+function renderAuditions() {
+  document.getElementById("auditionList").innerHTML = state.auditions.map(a => `<div style="font-size:13px;margin-bottom:6px;"><strong>${a.code}</strong> · ${a.name} (${a.cat}) — <span class="pill">${a.status}</span></div>`).join("") || `<small style="color:var(--muted);">No applications yet.</small>`;
+}
+document.getElementById("trackBtn").onclick = () => {
+  const code = document.getElementById("trackCodeInput").value.trim().toUpperCase();
+  const found = state.auditions.find(a => a.code === code);
+  document.getElementById("trackResult").innerHTML = found ? `<div class="card"><strong>${found.code}</strong> — ${found.name} · Status: <strong>${found.status}</strong></div>` : `<small style="color:var(--muted);">Code not found.</small>`;
+};
+document.getElementById("newsletterForm").onsubmit = e => {
+  e.preventDefault(); document.getElementById("newsletterMsg").textContent = "Subscribed (local preview)."; e.target.reset();
+};
+document.getElementById("bizForm").onsubmit = e => {
+  e.preventDefault(); toast("Partnership inquiry recorded (local preview)."); e.target.reset();
+};
+document.getElementById("themeBtn").onclick = () => {
+  state.theme = state.theme === "dark" ? "light" : "dark"; saveState(); renderAll();
+};
+document.getElementById("globalSearchBtn").onclick = () => {
+  const q = (prompt("Search artists, groups, news:") || "").toLowerCase();
+  if (!q) return;
+  const hits = [
+    ...state.artists.filter(a => a.name.toLowerCase().includes(q)).map(a => "Artist: " + a.name),
+    ...state.news.filter(n => n.title.toLowerCase().includes(q)).map(n => "News: " + n.title),
+    ...state.groups.filter(g => g.name.toLowerCase().includes(q)).map(g => "Group: " + g.name)
+  ];
+  openModal(`<h3>Search: "${q}"</h3>${hits.length ? `<ul>${hits.map(h=>`<li>${h}</li>`).join("")}</ul>` : `<p>No results.</p>`}<button class="btn" onclick="closeModal()">Close</button>`);
+};
+["artistSearch","artistCatFilter","artistAlphaFilter","artistStatusFilter","artistTagFilter"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderArtistsGrid);
+  document.getElementById(id).addEventListener("change", renderArtistsGrid);
+});
+
+buildNav();
+renderAll();
+
+// Auto-hide top navigation bar on scroll down; reveal smoothly on cursor near top edge
+(function initAutoHideTopbar() {
+  const header = document.querySelector(".topbar");
+  const hoverZone = document.getElementById("topbarHoverZone");
+  const cmsBar = document.getElementById("cmsBar");
+  if (!header || !hoverZone) return;
+
+  let lastY = window.scrollY || 0;
+  let hidden = false;
+  let cursorNearTop = false;
+  let headerHovered = false;
+  let hideTimeout = null;
+
+  function syncCmsBarOffset() {
+    if (!cmsBar) return;
+    const rect = header.getBoundingClientRect();
+    const visibleBottom = Math.max(0, rect.bottom);
+    cmsBar.style.top = (hidden && !header.classList.contains("peek") ? 0 : visibleBottom) + "px";
+  }
+
+  function applyVisibility(shouldHide) {
+    if (isAdmin) shouldHide = false;
+    hidden = shouldHide;
+    header.classList.toggle("auto-hidden", shouldHide);
+    hoverZone.classList.toggle("active", shouldHide);
+    if (!shouldHide) header.classList.remove("peek");
+    syncCmsBarOffset();
+  }
+
+  function showPeek() {
+    if (!hidden) return;
+    clearTimeout(hideTimeout);
+    header.classList.add("peek");
+    syncCmsBarOffset();
+  }
+
+  function scheduleHidePeek() {
+    if (!hidden || cursorNearTop || headerHovered || isAdmin) return;
+    clearTimeout(hideTimeout);
+    hideTimeout = setTimeout(() => {
+      if (!cursorNearTop && !headerHovered && !isAdmin) {
+        header.classList.remove("peek");
+        syncCmsBarOffset();
+      }
+    }, 260);
+  }
+
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY || 0;
+    const delta = y - lastY;
+
+    if (isAdmin || y <= 90) {
+      applyVisibility(false);
+    } else if (delta > 8 && y > 140) {
+      applyVisibility(true);
+    } else if (delta < -14 && y <= 140) {
+      applyVisibility(false);
+    }
+    lastY = y;
+    syncCmsBarOffset();
+  }, { passive: true });
+
+  document.addEventListener("mousemove", e => {
+    if (!hidden) return;
+    const near = e.clientY <= 24;
+    if (near !== cursorNearTop) {
+      cursorNearTop = near;
+      if (near) showPeek();
+      else scheduleHidePeek();
+    }
+  }, { passive: true });
+
+  hoverZone.addEventListener("mouseenter", () => { cursorNearTop = true; showPeek(); });
+  hoverZone.addEventListener("mouseleave", () => { cursorNearTop = false; scheduleHidePeek(); });
+  header.addEventListener("mouseenter", () => { headerHovered = true; showPeek(); });
+  header.addEventListener("mouseleave", () => { headerHovered = false; scheduleHidePeek(); });
+  window.addEventListener("resize", syncCmsBarOffset, { passive: true });
+})();
+
+</script>
+</body>
+</html>
